@@ -22,43 +22,53 @@
 </head>
 <body>
 <main>
-<h1>Sutra for Jira: Privacy Policy</h1>
-<p><strong>Effective:</strong> 13 December 2026<br>
-<strong>App:</strong> Sutra for Jira (Atlassian Forge App)<br>
-<strong>Published by:</strong> Mohit Shahdadpuri (SUTRA)<br>
-<strong>Privacy contact:</strong> <a href="mailto:mohitshahdadpuri3@gmail.com">mohitshahdadpuri3@gmail.com</a></p>
+<h1>Privacy Policy — Sutra for Jira</h1>
+<p><strong>Effective Date:</strong> 20 December 2026<br>
+<strong>Application:</strong> Sutra for Jira (Atlassian Forge Application for Jira Cloud)<br>
+<strong>Publisher:</strong> Mohit Shahdadpuri (SUTRA)<br>
+<strong>Privacy Contact:</strong> <a href="mailto:mohitshahdadpuri3@gmail.com">mohitshahdadpuri3@gmail.com</a></p>
 
-<p>This policy explains how <strong>Sutra for Jira</strong> handles data when installed on your Atlassian Cloud site (Jira and Confluence).</p>
+<p>This Privacy Policy describes how <strong>Sutra for Jira</strong> ("the App") accesses, processes, stores, and protects data when installed on your Atlassian Cloud Jira site ("Customer Site").</p>
 
-<h2>1. At a glance</h2>
+<h2>1. Architecture &amp; Data Residency (Runs on Atlassian)</h2>
 <ul>
-  <li><strong>100% Atlassian Forge-native core:</strong> The Rovo Governance Agent, Rovo Skill, six governance actions, Layer 2 DLP redaction, two-phase confirmation gate, and Atlassian Rovo MCP tools run entirely inside Atlassian Forge with zero external backend database.</li>
-  <li><strong>No external personal-data storage:</strong> Sutra for Jira does not copy, export, or store Atlassian personal data (such as <code>accountId</code>, email addresses, or issue content) in external servers.</li>
-  <li><strong>No data resale or advertising:</strong> We do not sell, rent, or share your site data with third parties.</li>
+  <li><strong>No External Processing or Storage:</strong> Sutra for Jira is built natively on Atlassian Forge (<strong>Runs on Atlassian</strong>). All application logic, storage, and AI-assisted rule generation operate strictly within Atlassian's managed cloud infrastructure. The App does not transmit, copy, or store Customer Site data on any external servers or third-party databases.</li>
+  <li><strong>No Sale or Secondary Use:</strong> The Publisher does not sell, rent, advertise against, or share Customer Site data with third parties.</li>
 </ul>
 
-<h2>2. Data processed and stored in Forge Storage</h2>
-<p>Within your own Atlassian site's Forge Storage, the app stores only what is needed to operate:</p>
+<h2>2. Categories of Data Processed &amp; Stored</h2>
+<p>In accordance with data-minimization principles, the App stores only the operational records required to deliver compatibility management and release governance within your Jira site's isolated Atlassian Forge Storage:</p>
 <ul>
-  <li><strong>Role mappings:</strong> Optional mappings from Atlassian <code>accountId</code> to Sutra governance roles configured by a Jira site administrator or Security Lead.</li>
-  <li><strong>Site settings:</strong> Configured target Jira project key, optional Confluence space key, and optional voice cutoff date or recorded demo URL.</li>
-  <li><strong>Capability catalog &amp; audit trail:</strong> Seeded capability/caveat fixtures and structured governance audit records (action name, caller role, timestamp, and confirmation status).</li>
+  <li><strong>Compatibility Catalog Data:</strong> Draft and published product compatibility catalogs (products, rules, customer configurations, caveats, and optional sample records), together with up to three prior published versions retained for rollback.</li>
+  <li><strong>Access &amp; Role Configuration:</strong> Jira group-to-role mappings and optional user-level access overrides (referenced solely by Atlassian account identifier, without storing personal email addresses or passwords).</li>
+  <li><strong>Approval &amp; Governance Records:</strong> Rollout approval requests, business justifications, manager decisions, timestamps, expiry dates, target Jira project configuration, and references to Jira tasks created upon explicit manager approval.</li>
+  <li><strong>Redaction Configuration:</strong> Administrator-selected masking settings and custom sensitive terms.</li>
+  <li><strong>Pending AI Rule Drafts:</strong> Suggested compatibility rules held for human review until explicitly accepted or rejected.</li>
+  <li><strong>Audit Logs:</strong> Structured accountability records capturing governance actions, caller identity and role tier, outcome, and timestamp.</li>
 </ul>
 
-<h2>3. Data-Loss Prevention (DLP)</h2>
-<p>Sutra's Layer 2 DLP filter automatically scrubs sensitive contact details (such as email addresses) and secrets before returning tool outputs or writing descriptions to Jira issues or Confluence compatibility briefs.</p>
-
-<h2>4. Optional Live Voice panel</h2>
-<p>The optional <strong>Sutra Voice Spike</strong> page only connects to the external voice relay (<code>wss://sutra-live-gbbbvcdxhq-uc.a.run.app</code>) when a user explicitly opens that page, grants browser microphone permission, and clicks <strong>Open WebSocket</strong>. No audio is persisted by the Forge app, and all core governance, Rovo, and MCP features continue working normally if the voice relay is disabled or unreachable.</p>
-
-<h2>5. Data retention and deletion</h2>
+<h2>3. AI-Assisted Rule Suggestions</h2>
 <ul>
-  <li>Site administrators can wipe seeded demo data and reset Sutra storage at any time from <strong>Sutra Governance Settings → Demo Data Seeder &amp; Reset</strong>.</li>
-  <li>Uninstalling the app immediately revokes its access to your Atlassian site, and Atlassian Forge manages storage lifecycle per Atlassian's Forge data retention policies.</li>
+  <li><strong>On-Demand Execution Only:</strong> AI rule generation operates exclusively through Atlassian's native Forge LLMs service and runs only when explicitly initiated by an authorized Jira administrator or Manager.</li>
+  <li><strong>Pre-Processing &amp; Human Oversight:</strong> Before selected Jira issue text is submitted to Atlassian Forge LLMs, the App applies its configured redaction rules. No external AI provider accounts or outbound API connections are used. AI outputs are stored only as drafts and are never published without explicit human review and approval.</li>
 </ul>
 
-<h2>6. Contact</h2>
-<p>For privacy questions, support, or data-handling inquiries, contact <a href="mailto:mohitshahdadpuri3@gmail.com">mohitshahdadpuri3@gmail.com</a>.</p>
+<h2>4. Redaction &amp; Security Safeguards</h2>
+<ul>
+  <li>The App provides configurable, best-effort redaction designed to mask common sensitive patterns (such as email addresses, tokens, and credentials) and administrator-defined terms prior to displaying agent responses, invoking Atlassian Forge LLMs, or creating approval tasks in Jira. Because automated pattern masking is best-effort, administrators and users remain responsible for avoiding the entry of regulated secrets or unnecessary personal data in free-text fields.</li>
+  <li>All Jira issue reads execute in the context of the requesting user's Jira permissions; write operations occur only to create a Jira task when a Manager explicitly approves a rollout request.</li>
+</ul>
+
+<h2>5. Data Retention, Control &amp; Deletion</h2>
+<ul>
+  <li><strong>Audit Records:</strong> Automatically retained for <strong>90 days</strong>.</li>
+  <li><strong>Catalog Rollback History:</strong> Retains the <strong>last 3 published versions</strong>.</li>
+  <li><strong>Customer Control:</strong> Jira site administrators may modify or remove catalog entries, discard unpublished drafts, or clear sample data at any time within <strong>Sutra settings</strong>.</li>
+  <li><strong>Termination &amp; Uninstallation:</strong> Uninstalling the App immediately revokes all access to your Jira site. Remaining application storage is governed by Atlassian's Forge data lifecycle and retention policies.</li>
+</ul>
+
+<h2>6. Changes to This Policy &amp; Contact</h2>
+<p>We may update this Privacy Policy to reflect material changes to the App's functionality or Atlassian platform requirements, with the revised effective date posted at the top of this page. For privacy inquiries, data-handling questions, or compliance requests, contact <a href="mailto:mohitshahdadpuri3@gmail.com">mohitshahdadpuri3@gmail.com</a>.</p>
 </main>
 </body>
 </html>
