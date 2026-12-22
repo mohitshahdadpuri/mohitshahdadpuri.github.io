@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving a PAM connector: a Sutra for Jira story</title>
+<meta name="description" content="A bank asks if it can update its MongoDB connector this Saturday. See how the answer goes with and without Sutra for Jira.">
+<meta property="og:title" content="Moving a PAM connector: a Sutra for Jira story">
+<meta property="og:description" content="A bank asks if it can update its MongoDB connector this Saturday. See how the answer goes with and without Sutra for Jira.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #12211c;
+    --soft: #52625c;
+    --line: #d5deda;
+    --wash: #eff4f2;
+    --paper: #ffffff;
+    --rec: #0b7253;
+    --rec-wash: #dff0e9;
+    --gap: #b8321b;
+    --gap-wash: #fbe6e1;
+    --wait: #855400;
+    --wait-wash: #fbeed3;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif; }
+  .wrap { width: min(100% - 40px, 1080px); margin-inline: auto; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, table { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  a { color: var(--rec); text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--rec); outline-offset: 3px; border-radius: 4px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; }
+  .top strong { font-weight: 700; }
+  .top nav { display: flex; gap: 20px; }
+
+  .hero { padding: 56px 0 72px; }
+  h1 { max-width: 17ch; font-size: clamp(2.35rem, 6.2vw, 4.5rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; }
+  .lead { max-width: 58ch; margin-top: 24px; font-size: 1.25rem; line-height: 1.5; color: var(--soft); }
+  .made-up { margin-top: 16px; color: var(--soft); }
+
+  .tape { margin-top: 56px; }
+  .tape h2 { font-size: 1.0625rem; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+  .row { margin-top: 18px; }
+  .row p { margin-bottom: 6px; color: var(--soft); }
+  .track { display: flex; height: 60px; border-radius: 8px; overflow: hidden; }
+  .seg { display: flex; align-items: center; min-width: 0; padding: 0 14px; font-weight: 600; line-height: 1.2; }
+  .seg.on { background: var(--rec); color: #fff; }
+  .seg.off { background: repeating-linear-gradient(135deg, var(--gap-wash) 0 9px, #f4cdc4 9px 18px); color: var(--gap); }
+  .seg.off span { padding: 3px 10px; border-radius: 5px; background: #fff; }
+  .ticks { position: relative; height: 44px; margin-top: 8px; font-size: .9375rem; line-height: 1.35; color: var(--soft); }
+  .ticks span { position: absolute; top: 0; }
+  .ticks span:last-child { right: 0; text-align: right; }
+
+  section { padding: 72px 0; }
+  section.tint { background: var(--wash); }
+  section h2 { font-size: clamp(1.7rem, 3.4vw, 2.35rem); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; }
+  .intro { max-width: 62ch; margin-top: 14px; color: var(--soft); }
+
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 36px; border: 1px solid var(--line); border-radius: 12px; }
+  .flow li { padding: 24px; }
+  .flow li + li { border-left: 1px solid var(--line); }
+  .flow h3 { font-size: 1.125rem; font-weight: 700; }
+  .flow p { margin-top: 6px; color: var(--soft); }
+
+  table { width: 100%; margin-top: 32px; border-collapse: collapse; text-align: left; }
+  th, td { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { padding-block: 10px; border-bottom: 2px solid var(--ink); font-weight: 600; }
+  tbody th { font-weight: 600; }
+  .tint th, .tint td { border-color: #cbd7d2; }
+  .tint thead th { border-color: var(--ink); }
+  .bad, .good, .hold { font-weight: 600; }
+  .bad { color: var(--gap); } .good { color: var(--rec); } .hold { color: var(--wait); }
+
+  .ask { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: start; }
+  .chat { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 18px 40px -24px rgba(18, 33, 28, .35); }
+  .q { width: fit-content; max-width: 88%; margin-left: auto; padding: 12px 16px; border-radius: 14px 14px 4px 14px; background: var(--wash); }
+  .verdict { display: inline-block; margin-top: 22px; padding: 4px 12px; border-radius: 6px; background: var(--gap-wash); color: var(--gap); font-size: 1.125rem; font-weight: 700; }
+  .chat dl { margin-top: 14px; }
+  .chat dt { margin-top: 14px; font-weight: 700; }
+  .chat dd { color: var(--soft); }
+  .chat .hidden { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); }
+  figcaption { margin-top: 12px; font-size: .9375rem; color: var(--soft); }
+  .steps { margin-top: 24px; counter-reset: s; }
+  .steps li { position: relative; padding: 0 0 16px 40px; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--rec); color: #fff; font-size: .9375rem; font-weight: 700; line-height: 26px; text-align: center; }
+
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 40px; }
+  .way > h3 { padding-bottom: 12px; border-bottom: 4px solid; font-size: 1.375rem; font-weight: 700; }
+  .way.without > h3 { border-color: var(--gap); }
+  .way.with > h3 { border-color: var(--rec); }
+  .way li { display: grid; grid-template-columns: 8.4rem 1fr; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .way time { font-weight: 600; white-space: nowrap; line-height: 1.6; }
+  blockquote { margin: 8px 0 0; padding-left: 14px; border-left: 3px solid var(--rec); }
+
+  .end { padding: 80px 0 72px; }
+  .end p.big { max-width: 24ch; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 9px; background: var(--rec); color: #fff; font-weight: 600; text-decoration: none; }
+  .button:hover { background: #085a41; }
+  footer { padding: 24px 0 48px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--soft); }
+  footer p { max-width: 80ch; }
+
+  @media (max-width: 800px) {
+    .hero { padding: 32px 0 48px; }
+    section { padding: 52px 0; }
+    .lead { font-size: 1.125rem; }
+    .tape { margin-top: 40px; }
+    .ask, .ways { grid-template-columns: 1fr; gap: 40px; }
+    .flow { grid-template-columns: 1fr; }
+    .flow li + li { border-left: 0; border-top: 1px solid var(--line); }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+    tbody th, tbody td { padding: 0; border: 0; }
+    tbody td { margin-top: 6px; }
+    tbody td::before { content: attr(data-label) ": "; font-weight: 400; color: var(--soft); }
+  }
+  @media (max-width: 460px) {
+    .top nav { gap: 14px; }
+    .seg { padding: 0 10px; font-size: .9375rem; }
+    .way li { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <strong>Sutra for Jira</strong>
+  <nav aria-label="Links">
+    <a href="https://www.youtube.com/watch?v=HguOPCS1rfY">Demo video</a>
+    <a href="https://devpost.com/software/sutra-sld1ky">Devpost</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>“Can we move the connector to 3.0.1 this Saturday?”</h1>
+    <p class="lead">A bank asks this to Corvane, the company that makes its privileged access software. Corvane’s support team has a Confluence page listing the MongoDB versions the connector supports, and the bank’s version is on it. So support says yes. That weekend, nine hours of admin sessions go unrecorded.</p>
+    <p class="made-up">The companies and people here are made up. The Sutra features are real.</p>
+
+    <figure class="tape" aria-labelledby="tape-title">
+      <h2 id="tape-title">Was the bank recording its admin sessions that weekend?</h2>
+      <div class="row">
+        <p>Support said yes</p>
+        <div class="track">
+          <div class="seg on" style="width:38.6%"><span>Recorded</span></div>
+          <div class="seg off" style="width:61.4%"><span>No recording for 9 hours</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <p>Support asked Sutra first</p>
+        <div class="track"><div class="seg on" style="width:100%"><span>Recorded</span></div></div>
+      </div>
+      <div class="ticks" aria-hidden="true">
+        <span style="left:0">Sat<br>8 PM</span>
+        <span style="left:38.6%">Sun<br>1:40 AM</span>
+        <span>Sun<br>10:40 AM</span>
+      </div>
+    </figure>
+  </div>
+
+  <section class="tint">
+    <div class="wrap">
+      <h2>What the connector does</h2>
+      <p class="intro">Privileged access management (PAM) software keeps admin passwords in a vault and records what admins do. Harbourline Mutual Bank uses Corvane PAM. Its 180 database admins and contractors reach MongoDB through one connector.</p>
+      <ol class="flow" style="background:#fff">
+        <li><h3>The admin asks for access</h3><p>They connect to a locked-down computer, called a jump host.</p></li>
+        <li><h3>The connector signs in</h3><p>A bot opens MongoDB Compass and fills in the password from the vault.</p></li>
+        <li><h3>PAM records the session</h3><p>The admin works in MongoDB without ever seeing the password.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Five facts decide the answer</h2>
+      <p class="intro">Corvane kept them in four different places. Support isn’t allowed to read the account manager’s notes.</p>
+      <table>
+        <thead><tr><th scope="col">What matters</th><th scope="col">This bank</th><th scope="col">Where it was kept</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Connector 3.0 works with MongoDB 6.0 to 8.0</th><td data-label="This bank"><span class="good">Fine.</span> Runs 8.0</td><td data-label="Kept in">Confluence page of supported MongoDB versions</td></tr>
+          <tr><th scope="row">It needs PAM 9.4 or later to record sessions</th><td data-label="This bank"><span class="bad">Too old.</span> Runs 9.2</td><td data-label="Kept in">The bank’s PAM version is in a customer spreadsheet. The 9.4 rule isn’t on the Confluence page.</td></tr>
+          <tr><th scope="row">It needs MongoDB Compass 1.44 or later</th><td data-label="This bank"><span class="bad">Too old.</span> Runs 1.42</td><td data-label="Kept in">The bank’s jump-host setup is in the same spreadsheet. The 1.44 rule isn’t on the Confluence page.</td></tr>
+          <tr><th scope="row">Versions 3.0.0 and 3.0.1 have a sign-in bug</th><td data-label="This bank"><span class="bad">Affected.</span> Downloaded 3.0.1</td><td data-label="Kept in">Jira, filed under “RPA engine” instead of the connector</td></tr>
+          <tr><th scope="row">The bank’s security head must agree 10 business days before a change like this</th><td data-label="This bank"><span class="hold">Not asked yet</span></td><td data-label="Kept in">Account manager’s private notes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap ask">
+      <div>
+        <h2>Support asks Sutra</h2>
+        <p class="intro">Priya works in Corvane’s support team. She asks one question in Rovo. Sutra checks connector 3.0.1 against the bank’s PAM, MongoDB and Compass versions.</p>
+        <p class="intro">She then clicks <strong>How to unblock</strong> to see what has to happen first:</p>
+        <ol class="steps">
+          <li>Upgrade Corvane PAM from 9.2 to 9.4.</li>
+          <li>Update Compass on the jump hosts to 1.44.</li>
+          <li>Install connector 3.0.2, which has the bug fix.</li>
+        </ol>
+      </div>
+      <figure>
+        <div class="chat">
+          <p class="q">Can Harbourline move the MongoDB RPA SSO connector to 3.0.1?</p>
+          <p class="verdict">Blocked</p>
+          <dl>
+            <dt>With Corvane PAM 9.2</dt>
+            <dd>Connector 3.x needs PAM 9.4 or later to record sessions.</dd>
+            <dt>On MongoDB Compass 1.42</dt>
+            <dd>Connector 3.x needs Compass 1.44 or later.</dd>
+            <dt>Known issue CVN-5117</dt>
+            <dd>Some sign-ins fall back to a manual password prompt. Resolved in 3.0.2.</dd>
+          </dl>
+          <p class="hidden">1 more known issue is visible to managers only.</p>
+        </div>
+        <figcaption>Illustration of Sutra’s answer in Rovo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>The same question, two ways</h2>
+      <div class="ways">
+        <div class="way without">
+          <h3>Without Sutra</h3>
+          <ol>
+            <li><time>Mon 10:05 AM</time><p>Priya, in Corvane support, opens the Confluence page. It lists MongoDB 8.0 as supported. She searches Jira for “MongoDB connector 3.0” and the sign-in bug doesn’t come up.</p></li>
+            <li><time>Mon 2:30 PM</time><p>She asks in the connector team’s chat if anything else matters. The release manager is on leave, and she gets no answer.</p></li>
+            <li><time>Tue 11:00 AM</time><p>She replies to the bank: “Connector 3.0 supports MongoDB 8.0. Go ahead.”</p></li>
+            <li><time>Sat 10:00 PM</time><p>The bank installs 3.0.1. A test sign-in works.</p></li>
+            <li><time>Sun 1:10 AM</time><p>A payments incident starts. The database admins on call can’t sign in.</p></li>
+            <li><time>Sun 1:40 AM</time><p>The on-call lead takes the admin password out of the vault and types it by hand. Sessions on the newer jump hosts run with no recording.</p></li>
+            <li><time>Mon 8:30 AM</time><p>The bank’s security team finds the missing recordings and raises a top-priority incident.</p></li>
+            <li><time>Mon 11:00 AM</time><p>The bank goes back to connector 2.6 and changes the admin password on all 40 clusters.</p></li>
+          </ol>
+        </div>
+        <div class="way with">
+          <h3>With Sutra</h3>
+          <ol>
+            <li><time>Mon 10:05 AM</time><p>Priya asks Sutra in Rovo. The answer is <span class="bad">Blocked</span>, with the reasons.</p></li>
+            <li><time>Mon 10:08 AM</time><p><strong>How to unblock</strong> gives her the three steps.</p></li>
+            <li><time>Mon 10:12 AM</time><p>She checks connector 3.0.2 with PAM 9.4. The answer is <span class="hold">Needs approval</span>.</p></li>
+            <li><time>Mon 10:15 AM</time><p><strong>Draft reason</strong> writes the request. She edits it and sends it to her manager.</p></li>
+            <li><time>Mon 10:40 AM</time><div><p>Farah, the support manager, reads the private note about the contract and approves for a later date.</p><blockquote>February window. PAM 9.4 first. Send the CISO notice today.</blockquote></div></li>
+            <li><time>Mon 10:41 AM</time><p>Sutra creates one Jira task with the reasons and Farah’s note.</p></li>
+            <li><time>Mon 11:00 AM</time><p>Priya sends the bank the three steps and the February date.</p></li>
+            <li><time>February</time><p>The bank upgrades PAM and Compass, then installs connector 3.0.2.</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap">
+      <h2>Private details stay with managers</h2>
+      <table>
+        <thead><tr><th scope="col">Person</th><th scope="col">What they see</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Priya, support</th><td data-label="Sees">The rules, the public bug, the steps, and a count of 1 private issue</td></tr>
+          <tr><th scope="row">Arjun, solutions engineer</th><td data-label="Sees">The same answer, from an AI tool outside Jira, through MCP</td></tr>
+          <tr><th scope="row">Farah, support manager</th><td data-label="Sees">Everything, including the contract note and a short summary</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How it ends</h2>
+      <p class="intro">These figures belong to the story. They are not measured results.</p>
+      <table>
+        <thead><tr><th scope="col">Result</th><th scope="col">Without Sutra</th><th scope="col">With Sutra</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">First answer</th><td data-label="Without Sutra">Wrong, after 1 day</td><td data-label="With Sutra">Right, in 10 minutes</td></tr>
+          <tr><th scope="row">Admin sessions with no recording</th><td data-label="Without Sutra">9 hours</td><td data-label="With Sutra">None</td></tr>
+          <tr><th scope="row">Sessions using a hand-typed admin password</th><td data-label="Without Sutra">14</td><td data-label="With Sutra">None</td></tr>
+          <tr><th scope="row">Contract rule on changes</th><td data-label="Without Sutra">Broken</td><td data-label="With Sutra">Followed</td></tr>
+          <tr><th scope="row">Record of the decision</th><td data-label="Without Sutra">A chat thread</td><td data-label="With Sutra">1 Jira task with the reasons</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tint end">
+    <div class="wrap">
+      <p class="big">See Sutra answer an upgrade question in Jira.</p>
+      <div class="links">
+        <a class="button" href="https://www.youtube.com/watch?v=HguOPCS1rfY">Watch the demo</a>
+        <a href="https://devpost.com/software/sutra-sld1ky">Read more on Devpost</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Corvane, Harbourline Mutual Bank, CVN-5117 and everyone named are made up. MongoDB and MongoDB Compass are real products, but how they behave with this connector is invented. Sutra features match the app as of 22 December 2026.</p>
+  </div>
+</footer>
+</body>
+</html>
