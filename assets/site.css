@@ -122,6 +122,19 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;padding:36px 
 .next{background:var(--edge)}.next .wrap{padding-top:clamp(56px,8vw,130px);padding-bottom:clamp(40px,5vw,80px)}.ask{font-size:clamp(1.15rem,1.5vw,1.4rem);margin-bottom:clamp(36px,5vw,72px)}.next a.go{text-decoration:none;display:inline-block}.next a.go b{display:block;font:400 clamp(2.4rem,7.4vw,7.6rem)/1.02 ArchivoDisplay,Archivo,sans-serif;letter-spacing:-.02em}.next a.go:hover b{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 
+/* privacy and terms */
+.legal{background:var(--sheet);overflow-wrap:break-word}
+.legal main{overflow-x:clip;padding:calc(var(--bar) + clamp(36px,6vw,88px)) max(var(--pad),calc(50% - 23rem)) clamp(72px,9vw,130px);color:var(--soft)}
+.legal main>:is(.nav,nav){font-size:1rem;color:var(--mute);margin-bottom:clamp(22px,3vw,38px)}.legal main>:is(.nav,nav) a{display:inline-flex;min-height:32px;align-items:center}
+.legal h1{font-size:clamp(2rem,5.2vw,4rem);color:var(--fg)}.legal .thread{height:clamp(54px,6vw,84px);margin-bottom:10px}
+html .legal .thread::before{left:-50vw;right:-50vw}html .legal .thread::after{width:1.7rem;height:1.7rem;margin-top:-.85rem;right:4%}
+.legal h2{font-size:clamp(1.45rem,2.5vw,2.05rem);line-height:1.14;color:var(--fg);margin:2em 0 .6em}.legal h3{color:var(--fg);margin:1.7em 0 .5em}
+.legal main p{margin-bottom:1em}.legal strong{color:var(--fg);font-weight:650}.legal :is(ul,ol){padding-left:1.35em;margin-bottom:1.2em}.legal li{margin-bottom:.6em}
+.legal code{font-size:.92em;background:color-mix(in oklab,var(--rule) 45%,transparent);border-radius:5px;padding:.1em .35em;overflow-wrap:anywhere}
+.legal hr{border:0;border-top:1px solid var(--rule);margin:2.4em 0 0}
+.legal .scroll{overflow-x:auto;margin:1.4em 0 1.8em;border:1px solid var(--rule);border-radius:14px}.legal table{border-collapse:collapse;width:100%;font-size:1rem;line-height:1.45}.legal table:has(th:nth-child(4)){min-width:44rem}
+.legal :is(th,td){text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--rule)}.legal tr>:not(:last-child){border-right:1px solid var(--rule)}.legal tbody tr:last-child td{border-bottom:0}.legal th{color:var(--fg);font-weight:650}
+.legal footer{border-top:1px solid var(--rule)}
 @media (max-width:820px){
   .hero h1{font-size:13.1vw}.hero .thread{height:84px}.name .w{display:block}.hi{font-size:.52em}
   .bar{font-size:1rem}.me .last{display:none}.bar nav{gap:20px}
