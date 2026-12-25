@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KERNOS for Android, a logic puzzle game</title>
+<meta name="description" content="KERNOS is an offline logic puzzle game for Android with 100 story levels and 16 kinds of puzzle.">
+<meta name="theme-color" content="#0E0E10">
+<link rel="canonical" href="https://mohitshahdadpuri.github.io/kernos/">
+<meta property="og:title" content="KERNOS for Android, a logic puzzle game">
+<meta property="og:description" content="KERNOS is an offline logic puzzle game for Android with 100 story levels and 16 kinds of puzzle.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohitshahdadpuri.github.io/kernos/">
+<meta property="og:image" content="https://mohitshahdadpuri.github.io/assets/img/share-kernos.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/bead.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/mode.js"></script>
+<script type="module" src="/assets/project.js"></script>
+</head>
+<body class="project" data-scene="2">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="me" href="/" aria-label="Mohit Shahdadpuri, home">Mohit <span class="last">Shahdadpuri</span></a>
+  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a></nav>
+  <button class="mode" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+</header>
+<main id="main">
+<section class="wrap phero">
+  <div><h1>KERNOS <span>for Android</span></h1><p class="line">A rogue AI has locked the station. Break back in, one puzzle at a time.</p><p class="tags">Android game, solo project, on Google Play</p><p class="acts"><a class="btn" href="https://play.google.com/store/apps/details?id=com.corelockdown.game">Get it on Google Play</a></p></div>
+  <div class="right"><div class="big" id="slot"><img class="still" src="/assets/img/kernos.webp" alt="" width="900" height="760"></div></div>
+</section>
+<div class="sheet">
+<section class="block first"><div class="wrap"><h2>What it is</h2><div class="body"><p>An offline logic puzzle game with 100 story levels and 16 kinds of puzzle. You help PIP the robot and Mira the engineer take back the core.</p></div></div></section>
+<section class="shots"><div class="wrap"><div class="phones" tabindex="0" role="group" aria-label="Screenshots"><figure><img src="/assets/img/kernos-boss.webp" alt="The boss level of the story, half solved, with glowing pipes around locked doors" width="640" height="1387" loading="lazy"><figcaption>The KERNOS Core, a story boss, in the Legacy Sci-Fi theme</figcaption></figure><figure><img src="/assets/img/kernos-salvage.webp" alt="Salvage Sweep, a puzzle where you swipe a row of matching parts to recover pods" width="640" height="1387" loading="lazy"><figcaption>Salvage Sweep</figcaption></figure><figure><img src="/assets/img/kernos-polarity.webp" alt="Polarity, a grid of plus and minus signs to balance" width="640" height="1387" loading="lazy"><figcaption>Polarity</figcaption></figure></div></div></section>
+<section class="block"><div class="wrap"><h2>What testers changed</h2><div class="body"><ul class="does"><li>One tester called the screens "quite overwhelming". I simplified them.</li><li>Another finished every cable and asked, "What to do after this?" The game now says what is still missing.</li><li>One found the hints useless, because they named a row without showing it. Now the row lights up.</li></ul></div></div></section>
+<section class="block"><div class="wrap"><h2>What was hard</h2><div class="body"><p>Making sure every puzzle can be solved. The game makes new boards on the phone, with no internet, so I wrote a solver for each kind of puzzle. A solver checks each new board before you see it.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>What's in the game</h2><div class="body"><ul class="does"><li>It has no ads, and you can play as a guest.</li><li>Every puzzle has a visual guide. If you get stuck, you can use a free Nudge. It helps a little but doesn't solve the puzzle.</li><li>There is a Daily Puzzle, a Weekly Challenge and streaks.</li><li>It runs on phones, foldables and tablets, and has five themes.</li></ul></div></div></section>
+<section class="block"><div class="wrap"><h2>My part</h2><div class="body"><p>Everything from the idea and puzzle design to development, testing and release.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>Built with</h2><div class="body"><p>Kotlin, Jetpack Compose, Firebase, Google Play Games</p></div></div></section>
+<section class="block"><div class="wrap"><h2>Your data</h2><div class="body"><p>If your phone has a Google Play Games profile, KERNOS signs in with it when the game opens and creates a player account that saves your progress. Signing in with Google instead is your choice. If you play as a guest, your progress stays on your phone.</p><p>The game has no ads. It uses basic analytics to see how the game is played, not linked to your name, email or account.</p><p>You can delete your account in the game under Settings, Account, or by writing to <a href="mailto:mohitshahdadpuri3@gmail.com">mohitshahdadpuri3@gmail.com</a>. KERNOS is for players aged 13 and over.</p><p>Read the <a href="/privacy.html">privacy policy</a> and the <a href="/terms.html">terms</a>.</p></div></div></section>
+</div>
+<section class="next">
+  <div class="wrap"><p class="ask">Questions or feedback about KERNOS? <a href="mailto:mohitshahdadpuri3@gmail.com">Email me</a></p><a class="go" href="/kernos-reddit/">Next project <b>KERNOS for Reddit</b></a></div>
+  <footer>
+    <p>© 2026 Mohit Shahdadpuri</p>
+    <p>KERNOS for Android: <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a></p>
+    <p>KERNOS for Reddit: <a href="/kernos-reddit/privacy.html">Privacy</a> <a href="/kernos-reddit/terms.html">Terms</a></p>
+    <p>Sutra for Jira: <a href="/sutra-for-jira/privacy.html">Privacy</a></p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

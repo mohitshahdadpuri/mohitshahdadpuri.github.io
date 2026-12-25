@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sutra, by Mohit Shahdadpuri</title>
+<meta name="description" content="A voice assistant that checks a product's code before it answers, in Hinglish, Hindi or English.">
+<meta name="theme-color" content="#0E0E10">
+<link rel="canonical" href="https://mohitshahdadpuri.github.io/sutra/">
+<meta property="og:title" content="Sutra, by Mohit Shahdadpuri">
+<meta property="og:description" content="A voice assistant that checks a product's code before it answers, in Hinglish, Hindi or English.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohitshahdadpuri.github.io/sutra/">
+<meta property="og:image" content="https://mohitshahdadpuri.github.io/assets/img/share-sutra.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/bead.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/mode.js"></script>
+<script type="module" src="/assets/project.js"></script>
+</head>
+<body class="project" data-scene="0">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="me" href="/" aria-label="Mohit Shahdadpuri, home">Mohit <span class="last">Shahdadpuri</span></a>
+  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a></nav>
+  <button class="mode" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+</header>
+<main id="main">
+<section class="wrap phero">
+  <div><h1>Sutra</h1><p class="line">Ask out loud, in Hinglish, if a product will work with your setup. Sutra checks the code, then answers.</p><p class="tags">Hackathon project, Build with Gemini 2026. I led the team.</p><p class="acts"><a class="btn" href="https://youtu.be/H8hOm9yeysQ">Watch the demo</a><a href="https://github.com/tusharvaishya222/SUTRA-AI">See the code</a></p></div>
+  <div class="right"><div class="big" id="slot"><img class="still" src="/assets/img/sutra.webp" alt="" width="900" height="760"></div></div>
+</section>
+<div class="sheet">
+<section class="block first"><div class="wrap"><h2>The problem</h2><div class="body"><p>A customer on a live call asks, "Will this work with our setup?" With many software products the documentation falls behind the code, so support has to stop and ask a developer.</p></div></div></section>
+<section class="shots"><div class="wrap"><figure class="one"><img src="/assets/img/sutra-answer.webp" alt="A Sutra conversation. It says it could not verify a setup and offers two buttons: Yes, do it (Haan) and No (Nahi)." width="1200" height="389" loading="lazy"><figcaption>Sutra says, "I couldn't verify support for this setup. Should I file a request with the code owner?" Then it waits for a yes. The customer is sample data.</figcaption></figure></div></section>
+<section class="block"><div class="wrap"><h2>What it does</h2><div class="body"><ul class="does"><li>It talks in Hinglish (Hindi mixed with English), Hindi or English, and stops to listen when you cut in.</li><li>It checks the product's source code, known issues and the customer's version before it answers.</li><li>People see only what their role allows. A developer gets the line of code, and support gets the release note.</li><li>Before it does anything, it tells you what it is about to do and waits for "Haan" (yes).</li><li>If it can't confirm an answer, it is built to say so instead of guessing.</li></ul></div></div></section>
+<section class="block"><div class="wrap"><h2>The main decision</h2><div class="body"><p>Sutra reads the source code instead of relying only on the documentation. To see how often the two differ, we checked 42 real code changes in OpenBao, an open-source project.</p></div></div></section>
+<section class="shots near"><div class="wrap count"><div class="panel"><div class="dots" role="img" aria-label="42 dots, 8 of them orange"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i></div><p>8 of the 42 changes never made it into the documentation.</p></div><div class="panel"><p class="num">1.7 <span>seconds</span></p><p>to the first words of an answer. This is the median from our own tests in a quiet room.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>My part</h2><div class="body"><p>I led the team and built the live Gemini voice, the Google Cloud hosting, the review screens and the demo. My teammate Tushar Vaishya wrote the first working version.</p><p>This was a personal project. It has no connection with my employer.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>What was real</h2><div class="body"><p>The code checks, voice and cloud hosting were real. The customers, tickets and emails were sample data. The hosted demo was switched off after the hackathon.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>Built with</h2><div class="body"><p>Gemini Live API, Google Agent Development Kit (ADK), Vertex AI, Cloud Run, Python, FastAPI, Next.js</p></div></div></section>
+</div>
+<section class="next">
+  <div class="wrap"><p class="ask">Questions or feedback about Sutra? <a href="mailto:mohitshahdadpuri3@gmail.com">Email me</a></p><a class="go" href="/sutra-for-jira/">Next project <b>Sutra for Jira</b></a></div>
+  <footer>
+    <p>© 2026 Mohit Shahdadpuri</p>
+    <p>KERNOS for Android: <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a></p>
+    <p>KERNOS for Reddit: <a href="/kernos-reddit/privacy.html">Privacy</a> <a href="/kernos-reddit/terms.html">Terms</a></p>
+    <p>Sutra for Jira: <a href="/sutra-for-jira/privacy.html">Privacy</a></p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

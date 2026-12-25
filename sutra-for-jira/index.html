@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sutra for Jira, by Mohit Shahdadpuri</title>
+<meta name="description" content="Ask in Jira if an upgrade is safe for a customer, and get an answer with the reasons.">
+<meta name="theme-color" content="#0E0E10">
+<link rel="canonical" href="https://mohitshahdadpuri.github.io/sutra-for-jira/">
+<meta property="og:title" content="Sutra for Jira, by Mohit Shahdadpuri">
+<meta property="og:description" content="Ask in Jira if an upgrade is safe for a customer, and get an answer with the reasons.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohitshahdadpuri.github.io/sutra-for-jira/">
+<meta property="og:image" content="https://mohitshahdadpuri.github.io/assets/img/share-sutra-for-jira.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/bead.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/mode.js"></script>
+<script type="module" src="/assets/project.js"></script>
+</head>
+<body class="project" data-scene="1">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="me" href="/" aria-label="Mohit Shahdadpuri, home">Mohit <span class="last">Shahdadpuri</span></a>
+  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a></nav>
+  <button class="mode" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+</header>
+<main id="main">
+<section class="wrap phero">
+  <div><h1>Sutra <span>for Jira</span></h1><p class="line">"Is it safe for us to upgrade?" Ask in Jira and get an answer, with the reasons.</p><p class="tags">Hackathon project, Codegeist 2026. Built on Atlassian Forge.</p><p class="acts"><a class="btn" href="https://www.youtube.com/watch?v=HguOPCS1rfY">Watch the demo</a><a href="https://devpost.com/software/sutra-sld1ky">See it on Devpost</a></p></div>
+  <div class="right"><div class="big" id="slot"><img class="still" src="/assets/img/sutra-for-jira.webp" alt="" width="900" height="760"></div></div>
+</section>
+<div class="sheet">
+<section class="block first"><div class="wrap"><h2>The problem</h2><div class="body"><p>When a customer asks if an upgrade is safe, support usually checks a version list, the open bugs in Jira and the customer's own setup. Lists go out of date, and a known bug is easy to miss.</p><p>My earlier project, Sutra, answers by voice from the product's code. This one works inside Jira and adds a manager's approval.</p></div></div></section>
+<section class="shots"><div class="wrap"><figure><picture><source media="(max-width:820px)" srcset="/assets/img/jira-check-phone.webp" width="1100" height="383"><img src="/assets/img/jira-check.webp" alt="The check form in Jira. DataDock 5.1.0 for Keller Freight needs approval, with the reason and one known issue listed." width="1500" height="860" loading="lazy"></picture><figcaption>Support checks an upgrade and sees why it needs approval. One issue is hidden from them.</figcaption></figure><figure class="side"><img src="/assets/img/jira-approve.webp" alt="The manager's view of the same request, with both known issues and buttons to decline or approve." width="900" height="1400" loading="lazy"><figcaption>The manager sees both issues, then approves or declines.<br><br>The product, people and companies shown are sample data.</figcaption></figure></div></section>
+<section class="block"><div class="wrap"><h2>The main decision</h2><div class="body"><p>The AI explains the result and helps with drafts. The result itself comes from fixed version rules and live bug status. Risky upgrades go to a manager, and so does anything that has no rule yet.</p><p>I first thought this was a search problem. But people won't trust an answer unless they know why an upgrade is risky and who approved it.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>What it does</h2><div class="body"><ul class="does"><li>You can ask in Rovo (Atlassian's AI assistant), in a simple Jira form, or from other AI tools through MCP, a standard way to connect them.</li><li>Approving a request creates one Jira task, even if two managers press the button.</li><li>Private bugs stay hidden from support, but support can see that something is hidden and ask a manager.</li><li>It also shows what the customer must fix first.</li></ul></div></div></section>
+<section class="block"><div class="wrap"><h2>My part</h2><div class="body"><p>I came up with the idea and built the Forge app: the version rules, the Rovo agent, the connection to other AI tools and the approval flow.</p><p>I made this in my own time. It has no connection with my employer.</p></div></div></section>
+<section class="block"><div class="wrap"><h2>Built with</h2><div class="body"><p>Atlassian Forge, Rovo, MCP, JavaScript, Node.js</p></div></div></section>
+</div>
+<section class="next">
+  <div class="wrap"><p class="ask">Questions or feedback about Sutra for Jira? <a href="mailto:mohitshahdadpuri3@gmail.com">Email me</a></p><a class="go" href="/kernos/">Next project <b>KERNOS for Android</b></a></div>
+  <footer>
+    <p>© 2026 Mohit Shahdadpuri</p>
+    <p>KERNOS for Android: <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a></p>
+    <p>KERNOS for Reddit: <a href="/kernos-reddit/privacy.html">Privacy</a> <a href="/kernos-reddit/terms.html">Terms</a></p>
+    <p>Sutra for Jira: <a href="/sutra-for-jira/privacy.html">Privacy</a></p>
+  </footer>
+</section>
+</main>
+</body>
+</html>
