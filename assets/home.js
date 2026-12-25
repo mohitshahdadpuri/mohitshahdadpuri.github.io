@@ -30,7 +30,7 @@ addEventListener('scroll',header,{passive:true});header();
 
 // ---- the stage
 const canvas=$('#stage'),slot=$('#slot'),pieces=[...document.querySelectorAll('.piece')];
-const HOLD=[[3.62,4.14],[4.74,5.12],[5.68,6.42],[6.94,7.62]],REST=2.9,WAIT=8.06,DONE=10.6;
+let HOLD=[];const REST=2.9,WAIT=8.06,DONE=10.6;
 let t=.30,live=0,last=0,ptr=[0,0],want=[0,0],still=0,seen=0;
 
 const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r]};
@@ -44,10 +44,10 @@ function view(){const W=K.size.w,Hh=K.size.h,half=Hh/2,v=[],phone=innerWidth<=82
   const[sx,sy,sr]=mid(slot),pad=phone?20:Math.max(24,W*.025),top=phone?60:70;
   // the slot is sticky, so between sections aim at where it rests
   const cx=sx,cy=phone?top+(sr.height-top)/2:Math.min(innerHeight,Hh)/2+14;
-  HOLD.forEach(([a,b],i)=>{const zz=Math.min((sr.width-2*pad)/FIT[i][0],(sr.height-top-(phone?6:80))/FIT[i][1])/half,o=S.OFFSET[i];put(a-.04,i==3?b+.1:b,cx-o[0]*zz*half,cy+o[1]*zz*half,zz)});
+  HOLD.forEach(([a,b],i)=>{const n=S.ORDER[i],zz=Math.min((sr.width-2*pad)/FIT[n][0],(sr.height-top-(phone?6:80))/FIT[n][1])/half,o=S.OFFSET[n];put(a-.04,i==3?b+.1:b,cx-o[0]*zz*half,cy+o[1]*zz*half,zz)});
   const th=$('#thread-end').getBoundingClientRect(),e=$('#end'),er=e.getBoundingClientRect(),fs=parseFloat(getComputedStyle(e).fontSize),R=fs*.105,z=R/(S.LAYOUT.finalBeadR*half),x=Math.min(endX(e)+fs*.07+R,W-R-6);
   const base=er.top+er.height/2+fs*.352,ys=ndc(0,th.top+th.height*.42)[1],yb=ndc(0,base-R)[1];
-  put(S.HIT.shoot,99,x,th.top+th.height*.42,z);return{view:v,fall:(ys-yb/.987)/z,edge:phone?null:ndc(sr.left,0)[0]}} // on wide screens the string starts beside the words, not through them
+  put(S.HIT.shoot,99,x,th.top+th.height*.42,z);return{tour:true,view:v,fall:(ys-yb/.987)/z,edge:phone?null:ndc(sr.left,0)[0]}} // on wide screens the string starts beside the words, not through them
 
 function goal(){const vh=innerHeight,y=scrollY,c=e=>{const r=e.getBoundingClientRect();return r.top+y+r.height/2-vh/2},K=[[0,REST],[Math.max(1,c($('#what'))),3.03]];
   pieces.forEach((p,i)=>{const phone=innerWidth<=820,m=phone?p.getBoundingClientRect().top+y:c(p),d=vh*(phone?.38:.32);K.push([m-d,HOLD[i][0]],[m+d,HOLD[i][1]])});
@@ -61,12 +61,12 @@ function fade(){ // on phones the words pass under the build, so they fade befor
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05),raw=now-last;last=now;fade();
   if(document.hidden)return;const g=goal();
   if(covered()){t=contact.getBoundingClientRect().top<innerHeight*2?WAIT:HOLD[3][1];return}
-  if(calm.matches){const s=g<3.3?REST:g>=WAIT?DONE:HOLD.reduce((b,h)=>Math.abs(h[1]-g)<Math.abs(b-g)?h[1]:b,HOLD[0][1]);if(s!=t||K.size.dirty||scrollY!=seen)still=16;if(still-->0){t=s;seen=scrollY;K.size.dirty=false;const o=view();S.paint(t,{live:0,pointer:[0,0],...o})}return}
+  if(calm.matches){const s=g<2.97?REST:g<3.3?3.03:g>=WAIT?DONE:HOLD.reduce((b,h)=>Math.abs(h[1]-g)<Math.abs(b-g)?h[1]:b,HOLD[0][1]);if(s!=t||K.size.dirty||scrollY!=seen)still=16;if(still-->0){t=s;seen=scrollY;K.size.dirty=false;const o=view();S.paint(t,{live:0,pointer:[0,0],...o})}return}
   if(Math.abs(g-t)>3)t=g; else{const top=t<REST||g==DONE?1:2.6;t+=clamp((g-t)*(1-Math.exp(-dt*9)),-top*dt,top*dt);if(t<REST&&g>=REST||g==DONE)t=Math.min(g,t+Math.max(0,dt-Math.abs((g-t)*(1-Math.exp(-dt*9)))))}
   live+=dt;for(const i of[0,1])ptr[i]+=(want[i]-ptr[i])*Math.min(1,dt*5);
   const o=view();S.paint(t,{live,pointer:ptr,...o});if(live>1)K.pace(raw)
 }
-async function start(){try{K=await import('./kit.js');({S,FIT}=K);await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
+async function start(){try{K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
     if(!calm.matches&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
     const g=goal();if(g>REST+.05)t=g;root.classList.add('go');last=performance.now();requestAnimationFrame(frame);window.__film={get t(){return t},get q(){return K.state()},S}
   }catch(e){root.classList.remove('live');root.classList.add('go');console.info('Showing still pictures:',e.message)}}

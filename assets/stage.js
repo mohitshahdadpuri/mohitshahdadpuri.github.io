@@ -36,11 +36,11 @@ function heroX(t){ // where the hero is, in world units: one continuous track al
   const seg=[[H.leave-.12,H.sutra-.06,b-.06,s0],[H.jira-LEAD.jira,H.jira+.04,s0+.06,s0+1.5],[H.kernos-LEAD.kernos,H.kernos+.04,s0+1.56,s0+3.0],[H.reddit-LEAD.reddit,H.reddit+.04,s0+3.05,s0+4.5],[H.shoot-.04,H.release-.03,s0+4.56,XF+M.fbx]];
   let x=b;for(let i=0;i<seg.length;i++){const[ta,tb,xa,xb]=seg[i];if(t>=ta){x=lerp(xa,xb,SOFT(P(t,ta,tb)));const n=seg[i+1];if(t>tb&&n)x=lerp(xb,n[2],P(t,tb,n[0]))}}return x}
 function spline(k,t){const n=k.length;if(t<=k[0][0])return k[0].slice(1);if(t>=k[n-1][0])return k[n-1].slice(1);let i=0;while(t>k[i+1][0])i++;const a=k[i],b=k[i+1],h=b[0]-a[0],u=(t-a[0])/h,T=(j,d)=>{if(j<=0||j>=n-1)return 0;const l=(k[j][d]-k[j-1][d])/(k[j][0]-k[j-1][0]),r=(k[j+1][d]-k[j][d])/(k[j+1][0]-k[j][0]);return l*r<=0?0:2*l*r/(l+r)};return a.slice(1).map((_,q)=>{const d=q+1;return(2*u**3-3*u*u+1)*a[d]+(u**3-2*u*u+u)*h*T(i,d)+(-2*u**3+3*u*u)*b[d]+(u**3-u*u)*h*T(i+1,d)})}
-function camera(t){ // VIEW: [{a,b,x,y,z}] hold between a and b, glide in between. x and y are in half-heights from the centre
+function camera(t,m){ // VIEW: [{a,b,x,y,z}] hold between a and b, glide in between. x and y are in half-heights from the centre
   const k=VIEW;let i=0;while(i<k.length-1&&t>=k[i+1].a)i++;let{x,y,z}=k[i];const n=k[i+1];if(n&&t>k[i].b){const u=SOFT(P(t,k[i].b,n.a));x=lerp(x,n.x,u);y=lerp(y,n.y,u);z=exp(lerp(Math.log(z),Math.log(n.z),u))}
-  z*=exp(lerp(.95,0,SOFT(P(t,.30,1.15)))+[H.sutra,H.jira,H.kernos,H.core,H.reddit].reduce((s,h)=>s+kick(t,h,.011,18,9),0));
-  const pz=lerp(6/(6-.12),6/(6.08),P(t,H.release,H.final)),roll=[[H.jira,-.008],[H.kernos,.008],[H.reddit,-.007]].reduce((s,[h,a])=>s+a*sin(PI*P(t,h-.35,h+.25)),0);
-  return{x:heroX(t)-x/(z*pz),y:TY()-y/z,z,roll}}
+  z*=exp(lerp(.95,0,SOFT(P(t,.30,1.15)))+along(m,q=>[H.sutra,H.jira,H.kernos,H.core,H.reddit].reduce((s,h)=>s+kick(q,h,.011,18,9),0)));
+  const pz=lerp(6/(6-.12),6/(6.08),P(t,H.release,H.final)),roll=along(m,q=>[[H.jira,-.008],[H.kernos,.008],[H.reddit,-.007]].reduce((s,[h,a])=>s+a*sin(PI*P(q,h-.35,h+.25)),0));
+  return{x:along(m,heroX)-x/(z*pz),y:TY()-y/z,z,roll}}
 // ------------------------------------------------------------------ the string
 const PL=H.strike-.15,pluck=t=>-.23*SIG(P(t,-.35,PL-.04))*(t<PL?1:0)-(t>=PL&&t<H.strike?.23*(1-Math.pow(P(t,PL,H.strike),2.2)):0);
 function string(t){ // tent (x, depth, reach) + standing wave + travelling packet
@@ -91,7 +91,7 @@ const ATT={flat:t=>[0,0,0,0,0,0,1],wave:t=>{const k=smooth(P(t,H.sutra-.25,H.sut
  ticket:t=>[.27,.0,.1,-.50+.12*P(t,H.jira-.1,H.kernos),.30-.05*P(t,H.jira,H.kernos),.04,1.10],
  grid:t=>[.37,.060-.022*sin(PI*P(t,H.kernos-.38,H.kernos+.30))**2,.1,-.42+.09*P(t,H.kernos-.2,H.reddit),.40-.08*P(t,H.kernos-.2,H.reddit),.30-.05*P(t,H.kernos,H.reddit),1.0],
  cards:t=>[.205,.035,.1,-.46+.09*P(t,H.reddit-.2,H.breath),.24,.10-.05*P(t,H.reddit-.1,H.breath),.98]};
-function solids(t){const wa=H.jira-LEAD.jira,ta=H.kernos-LEAD.kernos,ga=H.reddit-LEAD.reddit,ca=H.breath-.02;let st,G;
+function pose(t){const wa=H.jira-LEAD.jira,ta=H.kernos-LEAD.kernos,ga=H.reddit-LEAD.reddit,ca=H.breath-.02;let st,G;
   if(t<H.leave+.06){st=bead(t);G=ATT.flat(t)}
   else if(t<wa){st=wave(t);G=ATT.wave(t)}
   else if(t<H.jira+.06){const run0=q=>SOFT(P(q,wa+.05,wa+.25)); // nine capsules compress into three bars; the housing slides out along the string and hinges open behind them
@@ -119,7 +119,32 @@ function solids(t){const wa=H.jira-LEAD.jira,ta=H.kernos-LEAD.kernos,ga=H.reddit
     const cut=k<.6?{...cardCut,ax:cardCut.ax*(1-k),ay:cardCut.ay*(1-k),r:.014*(1-k),px:cardCut.px*(1-k)+.001,py:cardCut.py*(1-k)+.001,d:cardCut.d*(1-P(k,0,.4)),oy:cardCut.oy*(1-k)}:null;st={a:o,cut,liquid:0};G=mixN(ATT.cards(t),ATT.flat(t),k)}
   else{st=bead(t);G=ATT.flat(t)}
   {const sw=smooth(P(t,H.sutra-.2,H.sutra+.2))*(1-smooth(P(t,H.breath-.1,H.breath+.1)));G=[...G];G[3]+=sw*(.045*sin(W*.55)+PTR[0]*.12);G[4]+=sw*(.028*sin(W*.43+1)-PTR[1]*.07);G[1]+=sw*.012*sin(W*.8)}
-  const hx=heroX(t),ty=heroY(t),dz=-(.25-L.finalBeadR)*smooth(P(t,H.release,H.final)); // the falling bead comes to rest against the wall
+  return{...st,G}}
+// ------------------------------------------------------------------ the tour: the page's order of builds, KERNOS, Jira, Reddit, Sutra
+// each row: page time from, to, then film time from, to. how: play the film (also backwards), or morph from one film moment to another
+const ROUTE=[[0,3.06,0,3.06],[3.06,3.56,3.06,5.62,'open'],[3.56,4.36,5.62,6.42],[4.36,4.80,6.42,4.70,'rails'],[4.80,5.26,4.70,5.16],[5.26,5.70,5.16,6.92,'cards'],[5.70,6.42,6.92,7.64],[6.42,6.88,7.64,3.62,'voice'],[6.88,7.40,3.62,4.14],[7.40,7.86,4.14,3.17],[7.86,8.06,3.17,8.06,'bead']];
+const film=t=>({a:t,b:t,k:0}),route=t=>{const r=ROUTE.find(r=>t<r[1]);if(!r)return film(t);const u=P(t,r[0],r[1]);return r[4]?{a:r[2],b:r[3],k:SOFT(u),how:r[4]}:film(lerp(r[2],r[3],u))};
+const along=(m,f)=>m.k<=0?f(m.a):m.k>=1?f(m.b):lerp(f(m.a),f(m.b),m.k); // any number that follows the film
+const shut=(c,k)=>k<.02?null:{...c,ax:c.ax*k,ay:c.ay*k,r:c.r*k,d:c.d*k}; // the holes in a plate, closing
+const BACK=i=>S([0,0,-.03-.01*i],[.32,.36,.016],.010,CTR,{rc:.05}); // three spare plates, out of sight behind a housing
+function morph(m){if(m.k<=0)return pose(m.a);if(m.k>=1)return pose(m.b);
+  const X=pose(m.a),Y=pose(m.b),A=X.a,B=Y.a,k=m.k,o=pack(),G=mixN(X.G,Y.G,k),liquid=lerp(X.liquid,Y.liquid,k),glow=mix3(X.glow||[0,0,0],Y.glow||[0,0,0],k);let cut=null;
+  const turn=s=>({...s,r:[0,0,0]}),fit=s=>({...s,rb:Math.min(s.rb,Math.min(...s.h)*.998)});
+  if(m.how=='open'){ // the bead squares up into the red key; the board opens behind it and the other keys spread out from it
+    for(let j=1;j<NS;j++){const d=j>=9?0:.10+.02*j,e=SOFT(P(k,d,d+.72));o[j]=e<.01?hid():fit(blend({...B[j],p:[0,0,j>=9?-.03:.02],h:[.02,.02,.008],rb:.007},B[j],e))}
+    o[0]=fit(blend(turn(A[0]),B[0],k));cut=shut(Y.cut,smooth(P(k,.35,1)))}
+  else if(m.how=='rails'){ // the keys line up into three rails
+    for(let j=0;j<9;j++)o[j]=fit(blend(A[j],B[j],k,k*1.6));for(let j=9;j<12;j++){const v=P(k,.80,1);o[j]=v>0?{...B[j],p:[B[j].p[0],B[j].p[1],lerp(.05,B[j].p[2],v)],h:B[j].h.map(x=>Math.max(x*v,.0045)),rb:B[j].rb*v,e:B[j].e*v}:A[j]}
+    o[PLATE]=blend(A[PLATE],B[PLATE],k);cut={};for(const n in X.cut)cut[n]=lerp(X.cut[n],Y.cut[n],k)}
+  else if(m.how=='cards'){ // the housing thins into a card, the rails settle into print, and the rest of the hand fans out
+    for(let j=0;j<8;j++)o[j]=fit(blend(A[j],B[j],k,k*1.3));for(let j=9;j<12;j++){const v=1-P(k,0,.18);o[j]=v>0?{...A[j],p:[A[j].p[0],A[j].p[1],lerp(.05,A[j].p[2],v)],h:A[j].h.map(x=>Math.max(x*v,.0045)),rb:A[j].rb*v,e:A[j].e*v}:blend(BACK(j-9),B[j],P(k,.18,1))}
+    o[PLATE]=blend(A[PLATE],B[PLATE],k,P(k,.25,.85));const e=smooth(P(k,.45,1));o[8]={...B[8],p:mix3([-.17,-.36,-.01],B[8].p,e),h:mix3([.02,.02,.012],B[8].h,e),c:o[PLATE].c};cut={};for(const n in X.cut)cut[n]=lerp(X.cut[n],Y.cut[n],k)}
+  else if(m.how=='voice'){ // the hand folds away behind the red tile while the tiles stretch out into Sutra's voice
+    for(let j=0;j<9;j++)o[j]=fit(blend(A[j],B[j],SOFT(P(k,.04*Math.abs(SEAT[j]),.84+.04*Math.abs(SEAT[j])))));for(let j=9;j<NS;j++){const e=P(k,0,.86);o[j]=e>=1?hid():fit(blend(A[j],{...A[j],p:[0,0,-.02],h:[.045,.045,.008],rb:.007,rc:.02,r:[0,0,0]},e))}
+    cut=o[PLATE].h[0]>.004?shut(X.cut,1-P(k,0,.45)):null}
+  else{o[0]=fit(blend(A[0],turn(B[0]),k));for(let j=1;j<9;j++)o[j]=k>.5?hid():{...A[j],h:A[j].h.map(v=>v*(1-k)),rb:A[j].rb*(1-k)}} // nine become one again
+  return{a:o,cut,liquid,glow,G}}
+function solids(m){const st=morph(m),G=st.G,t=m.k<1?m.a:m.b,hx=along(m,heroX),ty=along(m,heroY),dz=-(.25-L.finalBeadR)*smooth(P(t,H.release,H.final)); // the falling bead comes to rest against the wall
   const[ox,oy,oz,yaw,pit,rol,sc]=G,Rg=mul(rotY(yaw),mul(rotX(pit),rotZ(rol))),cut=st.cut&&{px:st.cut.px*sc,py:st.cut.py*sc,ax:st.cut.ax*sc,ay:st.cut.ay*sc,r:st.cut.r*sc,d:st.cut.d*sc,oy:st.cut.oy*sc};
   return{liquid:st.liquid,cut,glow:st.glow||[0,0,0],list:st.a.map(s=>{const p=mv(Rg,s.p.map(v=>v*sc)),m=mul(Rg,mul(rotY(s.r[1]),mul(rotX(s.r[0]),rotZ(s.r[2]))));return{p:[hx+ox+p[0],ty+oy+p[1],oz+p[2]+.12+dz],h:s.h.map(v=>v*sc),rb:s.rb*sc,rc:s.rc*sc,m,c:s.c,e:s.e,y:s.y}})}}
 const land=t=>{const u=P(t,H.release,H.final);if(t<=H.release)return 0;if(t<H.final)return u*u;const v=P(t,H.final,H.final+.17);return 1-.10*4*v*(1-v)}; // free fall, then one small bounce
@@ -214,16 +239,16 @@ function common(pr,w,h,c,sc,groove){const u=pr.u;gl.useProgram(pr.p);gl.viewport
   const a=sc.list.filter((s,i)=>i==0||s.h[0]>.004),pl=a.indexOf(sc.list[PLATE]);if(u.uN)gl.uniform1i(u.uN,a.length);const f=(k,v)=>new Float32Array(a.flatMap(v));if(u.uP)gl.uniform3fv(u.uP,f(0,s=>s.p));if(u.uH)gl.uniform3fv(u.uH,f(0,s=>s.h));if(u.uR)gl.uniform2fv(u.uR,f(0,s=>[s.rb,s.rc]));if(u.uM)gl.uniformMatrix3fv(u.uM,false,f(0,s=>[s.m[0],s.m[3],s.m[6],s.m[1],s.m[4],s.m[7],s.m[2],s.m[5],s.m[8]]));if(u.uC)gl.uniform3fv(u.uC,f(0,s=>s.c));if(u.uE)gl.uniform2fv(u.uE,f(0,s=>[s.e,s.y]));if(u.uPl)gl.uniform1i(u.uPl,sc.cut?pl:-1);if(u.uCut&&sc.cut)gl.uniform4f(u.uCut,sc.cut.px,sc.cut.py,sc.cut.ax,sc.cut.ay);if(u.uCut2)gl.uniform3f(u.uCut2,sc.cut?sc.cut.r:0,sc.cut?sc.cut.d:0,sc.cut?sc.cut.oy:0);if(u.uK)gl.uniform1f(u.uK,sc.liquid);if(u.uGroove)gl.uniform1f(u.uGroove,groove)}
 const draw=t=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.drawArrays(gl.TRIANGLES,0,3)},tex=(i,t,l)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,i)};
 const isBead=t=>t<H.leave+.05||t>H.shoot+.05,grooveAt=t=>.036*(1-P(t,H.leave-.10,H.leave+.04)+.6*P(t,H.final-.05,H.final+.2)),glint=t=>.10*sin(t*1.1)+(t>H.final?lerp(-.55,.62,smooth(P(t,H.final+.15,9.95))):0);
-function renderAt(t){const O=fbo.obj,c=camera(t),sc=solids(t),q=prog.obj.u;gl.disable(gl.BLEND);
-  common(prog.obj,O.w,O.h,c,sc,grooveAt(t));gl.uniform1f(q.uSat,isBead(t)?.78:.30);gl.uniform1f(q.uGl,glint(t)+.08*sin(W*.6));gl.uniform1f(q.uPs,t>H.jira-LEAD.jira&&t<H.jira?lerp(1,.18,smooth(P(t,H.jira-.10,H.jira))):.18);gl.uniform3f(q.uGlow,...sc.glow);gl.uniform3fv(q.uAcc,COL.accent);gl.uniform2f(q.uJit,JIT[fr%16][0],JIT[fr%16][1]);gl.uniform3f(q.uTnt,...LOOK.tint);gl.uniform3f(q.uFill,...LOOK.fill);draw(O);
+function renderAt(p,m){const O=fbo.obj,c=camera(p,m),sc=solids(m),t=m.k<1?m.a:m.b,beady=along(m,x=>isBead(x)?1:0),q=prog.obj.u;gl.disable(gl.BLEND);
+  common(prog.obj,O.w,O.h,c,sc,along(m,grooveAt));gl.uniform1f(q.uSat,lerp(.30,.78,beady));gl.uniform1f(q.uGl,along(m,glint)+.08*sin(W*.6));gl.uniform1f(q.uPs,t>H.jira-LEAD.jira&&t<H.jira?lerp(1,.18,smooth(P(t,H.jira-.10,H.jira))):.18);gl.uniform3f(q.uGlow,...sc.glow);gl.uniform3fv(q.uAcc,COL.accent);gl.uniform2f(q.uJit,JIT[fr%16][0],JIT[fr%16][1]);gl.uniform3f(q.uTnt,...LOOK.tint);gl.uniform3f(q.uFill,...LOOK.fill);draw(O);
   common(prog.sha,fbo.sha.w,fbo.sha.h,c,sc,0);draw(fbo.sha);
   const A=fbo['h'+fr%2],B=fbo['h'+(fr+1)%2],w=prog.acc.u;gl.useProgram(prog.acc.p);gl.viewport(0,0,VW,VH);tex(0,O.t,w.uCur);tex(1,B.t,w.uHis);gl.uniform2f(w.uRes,VW,VH);gl.uniform4f(w.uA,JIT[fr%16][0]/O.w,JIT[fr%16][1]/O.h,1/O.w,1/O.h);gl.uniform1f(w.uK,fresh?1:.14);draw(A);fresh=false;fr++;
   const u=prog.out.u;common(prog.out,VW,VH,c,sc,0);tex(0,A.t,u.uObj);tex(1,fbo.sha.t,u.uSha);
-  const s=string(t),hx=heroX(t);gl.uniform1f(u.uT,t+W);gl.uniform1f(u.uGrain,C.finish.grain);gl.uniform1f(u.uVig,LOOK.vig);gl.uniform4f(u.uLook,LOOK.floor,LOOK.lineK,LOOK.dust,LOOK.shade);gl.uniform1f(u.uLight,1+.12*sin(W*1.3)+[H.strike,H.sutra,H.jira,H.kernos,H.reddit,H.final].reduce((q,h)=>q+(t>=h?.16*exp(-5*(t-h)):0),0));
+  const s0=string(m.a),s1=string(m.b),s={tent:mixN(s0.tent,s1.tent,m.k),stand:mixN(s0.stand,s1.stand,m.k),idle:lerp(s0.idle,s1.idle,m.k)},hx=along(m,heroX);gl.uniform1f(u.uT,t+W);gl.uniform1f(u.uGrain,C.finish.grain);gl.uniform1f(u.uVig,LOOK.vig);gl.uniform4f(u.uLook,LOOK.floor,LOOK.lineK,LOOK.dust,LOOK.shade);gl.uniform1f(u.uLight,1+.12*sin(W*1.3)+along(m,x=>[H.strike,H.sutra,H.jira,H.kernos,H.reddit,H.final].reduce((q,h)=>q+(x>=h?.16*exp(-5*(x-h)):0),0)));
   gl.uniform3fv(u.uBg,COL.canvas);gl.uniform3fv(u.uEdge,COL.canvasEdge);gl.uniform3fv(u.uThr,COL.thread);gl.uniform3fv(u.uCtr,COL.counter);gl.uniform3f(u.uTent,...s.tent);gl.uniform4f(u.uStand,...s.stand);gl.uniform1f(u.uIdle,s.idle);
-  gl.uniform3f(u.uHero,(hx-c.x)*c.z,(TY()-c.y)*c.z,0);gl.uniform2f(u.uAb,0,0);gl.uniform2f(u.uSpan,Math.max(spanStart(t),EDGE==null?-99:lerp(-99,c.x+EDGE/c.z,t>H.leave+.2&&t<H.breath?1:0)),90);
-  gl.uniform4f(u.uRec,t<H.breath?recess(t):1-P(t,H.shoot-.04,H.shoot),99,hx,C.finish.stringRecess);if(t>=H.breath&&t<H.shoot)gl.uniform4f(u.uRec,1,-lerp(0,3.4,SOFT(P(t,H.breath+.08,H.shoot-.02))),hx,C.finish.stringRecess);
-  gl.uniform2f(u.uBore,hx,isBead(t)&&t<H.release?sc.list[0].h[0]:0);gl.uniform1f(u.uFrame,Math.round((t+W)*60)%997);draw(null)}
+  gl.uniform3f(u.uHero,(hx-c.x)*c.z,(TY()-c.y)*c.z,0);gl.uniform2f(u.uAb,0,0);gl.uniform2f(u.uSpan,Math.max(spanStart(t),EDGE==null?-99:lerp(c.x-1.2*VW/VH/c.z,c.x+EDGE/c.z,smooth(P(p,H.leave,H.leave+.3))*(1-smooth(P(p,7.45,7.85))))),90);
+  gl.uniform4f(u.uRec,along(m,x=>x<H.breath?recess(x):1-P(x,H.shoot-.04,H.shoot)),99,hx,C.finish.stringRecess);
+  gl.uniform2f(u.uBore,hx,t<H.release?sc.list[0].h[0]*beady:0);gl.uniform1f(u.uFrame,Math.round((t+W)*60)%997);draw(null)}
 // ------------------------------------------------------------------ what the page uses
 export const HIT=H,LAYOUT=L;
 export const OFFSET=[[0,0],[.27,0],[.37,.06],[.36,.035]]; // where each build sits next to the bead's track
@@ -232,5 +257,6 @@ export function setup(canvas,keep){gl=canvas.getContext('webgl2',{antialias:fals
   prog={obj:mk(F_OBJ),acc:mk(F_ACC),sha:mk(F_SHA),out:mk(F_OUT.replace('${TYV}',TY().toFixed(6)))};gl.bindVertexArray(gl.createVertexArray())}
 export function theme(o){for(const k in o.color)COL[k]=lin(o.color[k]);ACC=COL.accent;INK=COL.ink;PLT=COL.plate;CTR=COL.counter;LOOK={...LOOK,...o.look}}
 export function size(w,h,scale){VW=w;VH=h;OS=scale;gl.canvas.width=w;gl.canvas.height=h;sizeTargets()}
-export function paint(t,o){W=o.live;PTR=o.pointer;VIEW=o.view;EDGE=o.edge;M.fall=o.fall;renderAt(cl(t,0,C.video.duration-1e-4))}
+export function paint(t,o){W=o.live;PTR=o.pointer;VIEW=o.view;EDGE=o.edge;M.fall=o.fall;const p=cl(t,0,C.video.duration-1e-4);renderAt(p,o.tour?route(p):film(p))} // t is film time, or page time on the tour
+export const ORDER=[2,1,3,0],STOPS=[[3.58,4.36],[4.82,5.24],[5.72,6.42],[6.90,7.40]]; // the tour: which build, and when it holds
 const one4=new Uint8Array(4);export const flush=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one4); // waits for the picture to be done
