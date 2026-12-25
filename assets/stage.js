@@ -120,25 +120,19 @@ function pose(t){const wa=H.jira-LEAD.jira,ta=H.kernos-LEAD.kernos,ga=H.reddit-L
   else{st=bead(t);G=ATT.flat(t)}
   {const sw=smooth(P(t,H.sutra-.2,H.sutra+.2))*(1-smooth(P(t,H.breath-.1,H.breath+.1)));G=[...G];G[3]+=sw*(.045*sin(W*.55)+PTR[0]*.12);G[4]+=sw*(.028*sin(W*.43+1)-PTR[1]*.07);G[1]+=sw*.012*sin(W*.8)}
   return{...st,G}}
-// ------------------------------------------------------------------ the tour: the page's order of builds, KERNOS, Jira, Reddit, Sutra
+// ------------------------------------------------------------------ the tour: the page's order of builds, Jira, KERNOS, Reddit, Sutra. The middle three follow each other in the film too
 // each row: page time from, to, then film time from, to. how: play the film (also backwards), or morph from one film moment to another
-const ROUTE=[[0,3.06,0,3.06],[3.06,3.56,3.06,5.62,'open'],[3.56,4.36,5.62,6.42],[4.36,4.80,6.42,4.70,'rails'],[4.80,5.26,4.70,5.16],[5.26,5.70,5.16,6.92,'cards'],[5.70,6.42,6.92,7.64],[6.42,6.88,7.64,3.62,'voice'],[6.88,7.40,3.62,4.14],[7.40,7.86,4.14,3.17],[7.86,8.06,3.17,8.06,'bead']];
+const ROUTE=[[0,3.06,0,3.06],[3.06,3.56,3.06,4.70,'open'],[3.56,4.04,4.70,5.16],[4.04,4.54,5.16,5.62],[4.54,5.26,5.62,6.42],[5.26,5.76,6.42,6.92],[5.76,6.42,6.92,7.64],[6.42,6.88,7.64,3.62,'voice'],[6.88,7.40,3.62,4.14],[7.40,7.86,4.14,3.17],[7.86,8.06,3.17,8.06,'bead']];
 const film=t=>({a:t,b:t,k:0}),route=t=>{const r=ROUTE.find(r=>t<r[1]);if(!r)return film(t);const u=P(t,r[0],r[1]);return r[4]?{a:r[2],b:r[3],k:SOFT(u),how:r[4]}:film(lerp(r[2],r[3],u))};
 const along=(m,f)=>m.k<=0?f(m.a):m.k>=1?f(m.b):lerp(f(m.a),f(m.b),m.k); // any number that follows the film
 const shut=(c,k)=>k<.02?null:{...c,ax:c.ax*k,ay:c.ay*k,r:c.r*k,d:c.d*k}; // the holes in a plate, closing
-const BACK=i=>S([0,0,-.03-.01*i],[.32,.36,.016],.010,CTR,{rc:.05}); // three spare plates, out of sight behind a housing
 function morph(m){if(m.k<=0)return pose(m.a);if(m.k>=1)return pose(m.b);
   const X=pose(m.a),Y=pose(m.b),A=X.a,B=Y.a,k=m.k,o=pack(),G=mixN(X.G,Y.G,k),liquid=lerp(X.liquid,Y.liquid,k),glow=mix3(X.glow||[0,0,0],Y.glow||[0,0,0],k);let cut=null;
   const turn=s=>({...s,r:[0,0,0]}),fit=s=>({...s,rb:Math.min(s.rb,Math.min(...s.h)*.998)});
-  if(m.how=='open'){ // the bead squares up into the red key; the board opens behind it and the other keys spread out from it
-    for(let j=1;j<NS;j++){const d=j>=9?0:.10+.02*j,e=SOFT(P(k,d,d+.72));o[j]=e<.01?hid():fit(blend({...B[j],p:[0,0,j>=9?-.03:.02],h:[.02,.02,.008],rb:.007},B[j],e))}
+  if(m.how=='open'){ // the bead squares up into the red slider; the panel opens behind it and the rails run out from it
+    for(let j=1;j<NS;j++){if(j>8&&j<PLATE)continue;const d=j==PLATE?0:.10+.02*j,e=SOFT(P(k,d,d+.72));o[j]=e<.01?hid():fit(blend({...B[j],p:[0,0,j==PLATE?-.03:.02],h:[.02,.02,.008],rb:.007},B[j],e))}
+    for(let j=9;j<PLATE;j++){const v=P(k,.80,1);if(v>0)o[j]={...B[j],p:[B[j].p[0],B[j].p[1],lerp(.05,B[j].p[2],v)],h:B[j].h.map(x=>Math.max(x*v,.0045)),rb:B[j].rb*v,e:B[j].e*v}}
     o[0]=fit(blend(turn(A[0]),B[0],k));cut=shut(Y.cut,smooth(P(k,.35,1)))}
-  else if(m.how=='rails'){ // the keys line up into three rails
-    for(let j=0;j<9;j++)o[j]=fit(blend(A[j],B[j],k,k*1.6));for(let j=9;j<12;j++){const v=P(k,.80,1);o[j]=v>0?{...B[j],p:[B[j].p[0],B[j].p[1],lerp(.05,B[j].p[2],v)],h:B[j].h.map(x=>Math.max(x*v,.0045)),rb:B[j].rb*v,e:B[j].e*v}:A[j]}
-    o[PLATE]=blend(A[PLATE],B[PLATE],k);cut={};for(const n in X.cut)cut[n]=lerp(X.cut[n],Y.cut[n],k)}
-  else if(m.how=='cards'){ // the housing thins into a card, the rails settle into print, and the rest of the hand fans out
-    for(let j=0;j<8;j++)o[j]=fit(blend(A[j],B[j],k,k*1.3));for(let j=9;j<12;j++){const v=1-P(k,0,.18);o[j]=v>0?{...A[j],p:[A[j].p[0],A[j].p[1],lerp(.05,A[j].p[2],v)],h:A[j].h.map(x=>Math.max(x*v,.0045)),rb:A[j].rb*v,e:A[j].e*v}:blend(BACK(j-9),B[j],P(k,.18,1))}
-    o[PLATE]=blend(A[PLATE],B[PLATE],k,P(k,.25,.85));const e=smooth(P(k,.45,1));o[8]={...B[8],p:mix3([-.17,-.36,-.01],B[8].p,e),h:mix3([.02,.02,.012],B[8].h,e),c:o[PLATE].c};cut={};for(const n in X.cut)cut[n]=lerp(X.cut[n],Y.cut[n],k)}
   else if(m.how=='voice'){ // the hand folds away behind the red tile while the tiles stretch out into Sutra's voice
     for(let j=0;j<9;j++)o[j]=fit(blend(A[j],B[j],SOFT(P(k,.04*Math.abs(SEAT[j]),.84+.04*Math.abs(SEAT[j])))));for(let j=9;j<NS;j++){const e=P(k,0,.86);o[j]=e>=1?hid():fit(blend(A[j],{...A[j],p:[0,0,-.02],h:[.045,.045,.008],rb:.007,rc:.02,r:[0,0,0]},e))}
     cut=o[PLATE].h[0]>.004?shut(X.cut,1-P(k,0,.45)):null}
@@ -249,9 +243,9 @@ function renderAt(p,m){const O=fbo.obj,c=camera(p,m),sc=solids(m),t=m.k<1?m.a:m.
   common(prog.sha,fbo.sha.w,fbo.sha.h,c,sc,0);draw(fbo.sha);
   const A=fbo['h'+fr%2],B=fbo['h'+(fr+1)%2],w=prog.acc.u;gl.useProgram(prog.acc.p);gl.viewport(0,0,VW,VH);tex(0,O.t,w.uCur);tex(1,B.t,w.uHis);tex(2,O.mov,w.uMov);gl.uniform2f(w.uRes,VW,VH);gl.uniform4f(w.uA,JIT[fr%16][0]/O.w,JIT[fr%16][1]/O.h,1/O.w,1/O.h);gl.uniform1f(w.uK,fresh?1:.14);draw(A);fresh=false;fr++;
   const u=prog.out.u;common(prog.out,VW,VH,c,sc,0);tex(0,A.t,u.uObj);tex(1,fbo.sha.t,u.uSha);
-  const s0=string(m.a),s1=string(m.b),s={tent:mixN(s0.tent,s1.tent,m.k),stand:mixN(s0.stand,s1.stand,m.k),idle:lerp(s0.idle,s1.idle,m.k)},hx=along(m,heroX);gl.uniform1f(u.uT,t+W);gl.uniform1f(u.uGrain,C.finish.grain);gl.uniform1f(u.uVig,LOOK.vig);gl.uniform4f(u.uLook,LOOK.floor,LOOK.lineK,LOOK.dust,LOOK.shade);gl.uniform1f(u.uLight,1+.12*sin(W*1.3)+along(m,x=>[H.strike,H.sutra,H.jira,H.kernos,H.reddit,H.final].reduce((q,h)=>q+(x>=h?.16*exp(-5*(x-h)):0),0)));
+  const s0=string(m.a),s1=string(m.b),s={tent:mixN(s0.tent,s1.tent,m.k),stand:mixN(s0.stand,s1.stand,m.k),idle:lerp(s0.idle,s1.idle,m.k)},hx=along(m,heroX);gl.uniform1f(u.uT,t+W);gl.uniform1f(u.uGrain,LOOK.grain??C.finish.grain);gl.uniform1f(u.uVig,LOOK.vig);gl.uniform4f(u.uLook,LOOK.floor,LOOK.lineK,LOOK.dust,LOOK.shade);gl.uniform1f(u.uLight,1+.12*sin(W*1.3)+along(m,x=>[H.strike,H.sutra,H.jira,H.kernos,H.reddit,H.final].reduce((q,h)=>q+(x>=h?.16*exp(-5*(x-h)):0),0)));
   gl.uniform3fv(u.uBg,COL.canvas);gl.uniform3fv(u.uEdge,COL.canvasEdge);gl.uniform3fv(u.uThr,COL.thread);gl.uniform3fv(u.uCtr,COL.counter);gl.uniform3f(u.uTent,...s.tent);gl.uniform4f(u.uStand,...s.stand);gl.uniform1f(u.uIdle,s.idle);
-  gl.uniform3f(u.uHero,(hx-c.x)*c.z,(TY()-c.y)*c.z,0);gl.uniform2f(u.uAb,0,0);gl.uniform2f(u.uSpan,Math.max(spanStart(t),EDGE==null?-99:lerp(c.x-1.2*VW/VH/c.z,c.x+EDGE/c.z,smooth(P(p,H.leave,H.leave+.3))*(1-smooth(P(p,7.45,7.85))))),90);
+  gl.uniform3f(u.uHero,(hx-c.x)*c.z,(TY()-c.y)*c.z,0);gl.uniform2f(u.uAb,0,0);gl.uniform2f(u.uSpan,Math.max(spanStart(t),EDGE==null?-99:c.x+EDGE/c.z),90);
   gl.uniform4f(u.uRec,along(m,x=>x<H.breath?recess(x):1-P(x,H.shoot-.04,H.shoot)),99,hx,C.finish.stringRecess);
   gl.uniform2f(u.uBore,hx,t<H.release?sc.list[0].h[0]*beady:0);gl.uniform1f(u.uFrame,Math.round((t+W)*60)%997);draw(null)}
 // ------------------------------------------------------------------ what the page uses
@@ -263,5 +257,5 @@ export function setup(canvas,keep){gl=canvas.getContext('webgl2',{antialias:fals
 export function theme(o){for(const k in o.color)COL[k]=lin(o.color[k]);ACC=COL.accent;INK=COL.ink;PLT=COL.plate;CTR=COL.counter;LOOK={...LOOK,...o.look}}
 export function size(w,h,scale){VW=w;VH=h;OS=scale;gl.canvas.width=w;gl.canvas.height=h;sizeTargets()}
 export function paint(t,o){W=o.live;PTR=o.pointer;VIEW=o.view;EDGE=o.edge;M.fall=o.fall;const p=cl(t,0,C.video.duration-1e-4);renderAt(p,o.tour?route(p):film(p))} // t is film time, or page time on the tour
-export const ORDER=[2,1,3,0],STOPS=[[3.58,4.36],[4.82,5.24],[5.72,6.42],[6.90,7.40]]; // the tour: which build, and when it holds
+export const ORDER=[1,2,3,0],STOPS=[[3.58,4.02],[4.56,5.24],[5.78,6.42],[6.90,7.40]]; // the tour: which build, and when it holds
 const one4=new Uint8Array(4);export const flush=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one4); // waits for the picture to be done

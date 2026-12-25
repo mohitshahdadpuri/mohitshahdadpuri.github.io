@@ -1,8 +1,9 @@
-// A quick speed test before the 3D scene loads. A slow phone would draw it blurry, so it gets sharp still pictures at once instead.
-export const SLOW=14,MIDDLING=7; // ms for the test drawing. A 2024 phone takes 3 to 4, a budget phone from 2020 about 29
+// Everyone gets still pictures first. These are the quick reasons to stay with them, before the 3D scene is even downloaded.
+export const SLOW=14; // ms for the test drawing. A 2024 phone takes 3 to 4, a budget phone from 2020 about 29
 const note='pictures';
-export const small=(navigator.deviceMemory||8)<=4; // likely a budget phone: words first, everything else after
-export function speed(){try{if(sessionStorage.getItem(note)=='still')return Infinity}catch{}const v=test();if(v>SLOW)try{sessionStorage.setItem(note,'still')}catch{}return v} // the answer lasts for this visit
+const small=(navigator.deviceMemory||8)<=4; // likely a budget phone
+export function no(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return'asked for less motion';if(navigator.connection?.saveData)return'asked for less data';if(small)return'4 GB of memory or less';if(new URLSearchParams(location.search).has('still'))return'asked for stills';const ms=speed();return ms>SLOW?'speed test '+ms.toFixed(1)+' ms':''}
+function speed(){try{if(sessionStorage.getItem(note)=='still')return Infinity}catch{}const v=test();if(v>SLOW)try{sessionStorage.setItem(note,'still')}catch{}return v} // the answer lasts for this visit
 function test(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('webgl2',{antialias:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true});if(!g)return Infinity;
   const p=g.createProgram(),add=(k,s)=>{const h=g.createShader(k);g.shaderSource(h,'#version 300 es\nprecision highp float;'+s);g.compileShader(h);g.attachShader(p,h)};
   add(g.VERTEX_SHADER,'void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}');

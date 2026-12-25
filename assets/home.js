@@ -1,8 +1,9 @@
-// Scroll decides which moment of the film you see. The page's own elements decide where the bead sits.
-import {speed,SLOW,MIDDLING,small} from './able.js';
-const $=s=>document.querySelector(s),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)');let K,S,FIT;
+// Scroll decides which build you see. The page's own elements decide where it sits. Still pictures come first, always;
+// the live scene has to prove itself out of sight before it takes their place.
+import {no} from './able.js';
+const $=s=>document.querySelector(s),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k;
-const name=$('#name'),hero=$('.hero');
+const name=$('#name'),hero=$('.hero');root.dataset.ready='1';
 
 // ---- words: letters rise as the bead passes them
 if(!calm.matches){let i=0;name.setAttribute('aria-label','Mohit Shahdadpuri');name.setAttribute('role','text');
@@ -26,53 +27,59 @@ if(!calm.matches){let i=0;name.setAttribute('aria-label','Mohit Shahdadpuri');na
 
 // ---- header colour follows what is under it
 const bar=$('.bar'),sheet=$('#sheet'),work=$('#work'),contact=$('#contact');
-function header(){const s=sheet.getBoundingClientRect(),y=61;bar.classList.toggle('paper',s.top<=y&&s.bottom>y);bar.classList.toggle('on',scrollY>innerHeight*.5)}
+function header(){const s=sheet.getBoundingClientRect(),y=61;bar.classList.toggle('paper',s.top<=y&&s.bottom>y);bar.classList.toggle('on',name.getBoundingClientRect().top<62)}
 addEventListener('scroll',header,{passive:true});header();
 
-// ---- the stage
-const canvas=$('#stage'),slot=$('#slot'),pieces=[...document.querySelectorAll('.piece')];
-let HOLD=[];const REST=2.9,WAIT=8.06,DONE=10.6;
-let t=.30,live=0,last=0,ptr=[0,0],want=[0,0],still=0,seen=0;
+// ---- projects: which one the scroll has reached
+const pin=$('#pin'),pieces=[...document.querySelectorAll('.piece')],jumps=[...document.querySelectorAll('.jump a')],marks=[...document.querySelectorAll('.mark')];let now=0;
+function pick(){const step=(work.offsetHeight-pin.offsetHeight)/3,k=clamp(Math.round(-work.getBoundingClientRect().top/step),0,3);if(k==now)return;now=k;pieces.forEach((p,i)=>p.classList.toggle('on',i==k));jumps.forEach((a,i)=>{a.classList.toggle('on',i==k);i==k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
+addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick();
+pieces.forEach((p,i)=>p.addEventListener('focusin',()=>{if(i!=now)marks[i].scrollIntoView({behavior:'instant'})})); // keyboard and screen readers reach all four
 
-const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r]};
+// ---- the still ball sits where the live one will be
+const heroX=()=>{const h=$('#thread-hero').getBoundingClientRect(),R=h.height*.33;return Math.min(name.getBoundingClientRect().right-R,innerWidth-R-12)-h.left};
+const ball=()=>$('#thread-hero').style.setProperty('--ball',heroX()+'px');ball();addEventListener('resize',ball);document.fonts.ready.then(ball);
+requestAnimationFrame(()=>root.classList.add('go')); // the words never wait for anything
+
+// ---- the live scene
+const canvas=$('#stage'),slot=$('#slot'),end=$('#end');let K,S,FIT,HOLD=[];
+const HERO=2.9,WHAT=3.03,OPEN=3.08,WAIT=8.06,DONE=10.6; // moments of the film: resting, on the second string, about to open, waiting above the last heading, landed
+let at='',t=HERO,dip=0,live=0,last=0,ptr=[0,0],want=[0,0];
+const box=e=>e.getBoundingClientRect(),mid=e=>{const r=box(e);return[r.left+r.width/2,r.top+r.height/2,r]};
 const ndc=(x,y)=>[(x-K.size.w/2)/(K.size.h/2),(K.size.h/2-y)/(K.size.h/2)];
 function endX(e){const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().right}
+const covered=()=>{const r=box(sheet);return r.top<=0&&r.bottom>=innerHeight};
 
-function view(){const W=K.size.w,Hh=K.size.h,half=Hh/2,v=[],phone=innerWidth<=820;
-  const put=(a,b,x,y,z)=>{const p=ndc(x,y);v.push({a,b,x:p[0],y:p[1],z})};
-  {const e=$('#thread-hero'),r=e.getBoundingClientRect(),R=r.height*.33,z=R/(S.LAYOUT.beadR*half);put(0,REST+.01,Math.min(name.getBoundingClientRect().right-R,W-R-12),r.top+r.height*.5,z)}
-  {const e=$('#thread-what'),r=e.getBoundingClientRect(),R=r.height*.25,z=R/(S.LAYOUT.beadR*half);put(3.0,3.06,phone?W*.72:W*.6,r.top+r.height*.5,z)}
-  const[sx,sy,sr]=mid(slot),pad=phone?20:Math.max(24,W*.025),top=phone?60:70;
-  // the slot is sticky, so between sections aim at where it rests
-  const cx=sx,cy=phone?top+(sr.height-top)/2:Math.min(innerHeight,Hh)/2+14;
-  HOLD.forEach(([a,b],i)=>{const n=S.ORDER[i],zz=Math.min((sr.width-2*pad)/FIT[n][0],(sr.height-top-(phone?6:80))/FIT[n][1])/half,o=S.OFFSET[n];put(a-.04,i==3?b+.1:b,cx-o[0]*zz*half,cy+o[1]*zz*half,zz)});
-  const th=$('#thread-end').getBoundingClientRect(),e=$('#end'),er=e.getBoundingClientRect(),fs=parseFloat(getComputedStyle(e).fontSize),R=fs*.105,z=R/(S.LAYOUT.finalBeadR*half),x=Math.min(endX(e)+fs*.07+R,W-R-6);
-  const base=er.top+er.height/2+fs*.352,ys=ndc(0,th.top+th.height*.42)[1],yb=ndc(0,base-R)[1];
-  put(S.HIT.shoot,99,x,th.top+th.height*.42,z);return{tour:true,view:v,fall:(ys-yb/.987)/z,edge:phone?null:ndc(sr.left,0)[0]}} // on wide screens the string starts beside the words, not through them
+// where on the page are we: the opening, the second string, one of the projects, or the end
+function place(){const vh=innerHeight;if(box(contact).top<vh)return'end';if(box(work).top<vh*(at>0?.68:.6))return String(now+1);return mid($('#thread-hero'))[1]+mid($('#thread-what'))[1]<vh*(at=='what'?1.1:1)?'what':'hero'}
+const goal=z=>z=='hero'?HERO:z=='what'?WHAT:z=='end'?(box(contact).top<innerHeight*.45?DONE:WAIT):HOLD[z-1][1];
+const from=(z,old)=>z=='end'?WAIT:!(z>0)?goal(z):z==1&&!(old>0)&&old!='end'?OPEN:HOLD[z-1][old>z||old=='end'?1:0];
 
-function goal(){const vh=innerHeight,y=scrollY,c=e=>{const r=e.getBoundingClientRect();return r.top+y+r.height/2-vh/2},K=[[0,REST],[Math.max(1,c($('#what'))),3.03]];
-  pieces.forEach((p,i)=>{const phone=innerWidth<=820,m=phone?p.getBoundingClientRect().top+y:c(p),d=vh*(phone?.38:.32);K.push([m-d,HOLD[i][0]],[m+d,HOLD[i][1]])});
-  if(contact.getBoundingClientRect().top<vh)return contact.getBoundingClientRect().top<vh*.45?DONE:WAIT;
-  for(let i=1;i<K.length;i++)if(y<K[i][0]){const u=clamp((y-K[i-1][0])/(K[i][0]-K[i-1][0]),0,1);return lerp(K[i-1][1],K[i][1],u)}return K[K.length-1][1]}
-const covered=()=>{const r=sheet.getBoundingClientRect();return r.top<=0&&r.bottom>=innerHeight};
+function view(z){const half=K.size.h/2,put=(a,b,x,y,zoom)=>{const p=ndc(x,y);return{a,b,x:p[0],y:p[1],z:zoom}};let v=[],fall=.5,edge=null;
+  if(z=='hero'){const[,y,r]=mid($('#thread-hero'));v=[put(0,99,r.left+heroX(),y,r.height*.33/(S.LAYOUT.beadR*half))]}
+  else if(z=='what'){const[,y,r]=mid($('#thread-what'));v=[put(0,99,K.size.w*(innerWidth<=820?.72:.6),y,r.height*.25/(S.LAYOUT.beadR*half))]}
+  else if(z=='end'){const th=box($('#thread-end')),er=box(end),fs=parseFloat(getComputedStyle(end).fontSize),R=fs*.105,zz=R/(S.LAYOUT.finalBeadR*half),y=th.top+th.height*.42,x=Math.min(endX(end)+fs*.07+R,K.size.w-R-6);
+    v=[put(0,99,x,y,zz)];fall=(ndc(0,y)[1]-ndc(0,er.top+er.height/2+fs*.352-R)[1]/.987)/zz}
+  else{const[x,y,r]=mid(slot);v=HOLD.map(([a,b],i)=>{const n=S.ORDER[i],px=Math.min(r.width*.95/FIT[n][0],r.height*.9/FIT[n][1]),o=S.OFFSET[n];return put(i?a-.04:0,i==3?99:b,x-o[0]*px,y+o[1]*px,px/half)});if(innerWidth>820)edge=ndc(r.left,0)[0]} // the string starts beside the words, not through them
+  return{tour:true,view:v,fall,edge}}
 
-function fade(){ // on phones the words pass under the build, so they fade before they reach it
-  const phone=innerWidth<=820,edge=innerHeight*.55;for(const p of pieces){const x=p.firstElementChild,r=x.getBoundingClientRect();x.style.opacity=phone?clamp(1-(edge-r.top)/(innerHeight*.1),0,1):1;x.style.visibility=phone&&r.top<edge-innerHeight*.11?'hidden':''}}
+// next door: let one build turn into the other. Anywhere further, or late: a quick fade, then the right one
+function follow(dt,time){const z=place();
+  if(!at){at=z;t=goal(z)==DONE?WAIT:goal(z)}
+  if(z!=at&&!dip){if(z>0&&at>0&&Math.abs(z-at)==1&&Math.abs(goal(z)-t)<1.3)at=z;else{dip=time;canvas.classList.add('dip')}}
+  if(dip&&time-dip>100){const old=at;at='';at=place();t=from(at,old);dip=0;canvas.classList.remove('dip')}
+  const g=goal(at);if(g<t)t=at=='end'?g:Math.max(g,t-3*dt);else t=Math.min(g,t+dt*(at>0&&t<HOLD[at-1][0]?1.7:1))}
+function frame(time){if(!root.classList.contains('live'))return;requestAnimationFrame(frame);const raw=time-last,dt=Math.min(raw/1000,.05);last=time;
+  if(document.hidden){K.unwatch();return}K.watch();if(covered()){at='';dip=0;canvas.classList.remove('dip');return}
+  follow(dt,time);live+=dt;for(const i of[0,1])ptr[i]+=(want[i]-ptr[i])*Math.min(1,dt*5);
+  if(live>1)K.pace(raw);S.paint(t,{live,pointer:ptr,...view(at)})}
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05),raw=now-last;last=now;fade();
-  if(document.hidden)return;const g=goal();
-  if(covered()){t=contact.getBoundingClientRect().top<innerHeight*2?WAIT:HOLD[3][1];return}
-  if(calm.matches){const s=g<2.97?REST:g<3.3?3.03:g>=WAIT?DONE:HOLD.reduce((b,h)=>Math.abs(h[1]-g)<Math.abs(b-g)?h[1]:b,HOLD[0][1]);if(s!=t||K.size.dirty||scrollY!=seen)still=16;if(still-->0){t=s;seen=scrollY;K.size.dirty=false;const o=view();S.paint(t,{live:0,pointer:[0,0],...o})}return}
-  if(Math.abs(g-t)>3)t=g; else{const top=t<REST||g==DONE?1:2.6;t+=clamp((g-t)*(1-Math.exp(-dt*9)),-top*dt,top*dt);if(t<REST&&g>=REST||g==DONE)t=Math.min(g,t+Math.max(0,dt-Math.abs((g-t)*(1-Math.exp(-dt*9)))))}
-  live+=dt;for(const i of[0,1])ptr[i]+=(want[i]-ptr[i])*Math.min(1,dt*5);
-  if(live>1)K.pace(raw);const o=view();S.paint(t,{live,pointer:ptr,...o})
-}
-// the words never wait long for the picture: they come with the bead on a fast phone, and before it on a slow one
-let shown=0;const show=()=>{if(shown)return;shown=performance.now();name.offsetWidth;root.classList.add('go')};
-const rest=ms=>new Promise(r=>setTimeout(r,ms));
-async function start(){try{if(small){root.classList.add('quick');show();await rest(1400)}
-    const ms=speed();if(ms>SLOW)throw Error('this machine would draw it blurry');if(ms>MIDDLING&&!small){show();await rest(1700)}K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
-    if(!calm.matches&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
-    show();const g=goal();t=g>REST+.05?g:Math.min(REST,.30+(performance.now()-shown)/1000);last=performance.now();requestAnimationFrame(frame);window.__film={get t(){return t},get q(){return K.state()},S}
-  }catch(e){root.classList.remove('live');show();console.info('Showing still pictures:',e.message)}}
-setTimeout(show,900);start();
+async function start(){const why=no();if(why){root.dataset.pictures='still';console.info('Showing still pictures:',why);return}
+  try{K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;await K.quiet();K.open(canvas);const here=()=>{at='';at=place();t=goal(at);return view(at)};K.tune(()=>view('1'));
+    const late=await K.rehearse(l=>S.paint((here(),t),{live:l,pointer:[0,0],...view(at)}));if(late>.1)throw Error(Math.round(late*100)+'% of rehearsal frames were late');
+    await K.quiet();live=1;last=performance.now();S.paint((here(),t),{live,pointer:ptr,...view(at)});root.classList.add('live');K.note('live',Math.round(late*100)+'% late');
+    if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
+    requestAnimationFrame(frame);window.__film={get t(){return t},get at(){return at},get q(){return K.state()},get notes(){return K.notes},S}
+  }catch(e){root.classList.remove('live');root.dataset.pictures='still';console.info('Showing still pictures:',e.message)}}
+('requestIdleCallback'in window?f=>requestIdleCallback(f,{timeout:800}):f=>setTimeout(f,300))(start);

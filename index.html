@@ -37,7 +37,7 @@
   <div class="wrap">
     <h1><span class="hi">Hi, I'm</span> <span class="name" id="name"><span class="w">Mohit</span> <span class="w">Shahdadpuri</span></span></h1>
     <div class="thread" id="thread-hero" aria-hidden="true"></div>
-    <p class="role">Technical Product Owner <span aria-hidden="true">•</span> Mumbai</p>
+    <p class="role">Software Developer working across product and engineering <span aria-hidden="true">•</span> Mumbai</p>
     <p class="lead">I'm a software developer at ARCON, and I also plan our sprints. When I write a requirement, there's a good chance I'm the one who has to build it.</p>
     <p class="acts"><a class="btn" href="#work">See my personal projects</a></p>
     <!-- RESUME: on hold until Mohit says it is ready. Then copy the PDF to /resume/ and uncomment.
@@ -59,36 +59,34 @@
 </section>
 
 <section class="work" id="work" aria-label="Personal projects">
-  <div class="slotcol" aria-hidden="true"><div class="slot" id="slot"></div></div>
-  <div class="pieces">
-    <article class="piece" id="kernos"><div class="txt">
-      <img class="still" src="/assets/img/kernos.webp" alt="" width="900" height="760" loading="lazy">
-      <h2>KERNOS <span>for Android</span></h2>
-      <p class="line">A rogue AI has locked the station. Break back in, one puzzle at a time.</p>
-      <p class="tags">Android game, solo project, on Google Play</p>
-      <p class="acts"><a class="btn" href="https://play.google.com/store/apps/details?id=com.corelockdown.game">Get it on Google Play</a><a href="/kernos/">About the game<span class="vh">: KERNOS for Android</span></a></p>
-    </div></article>
-    <article class="piece" id="sutra-jira"><div class="txt">
-      <img class="still" src="/assets/img/sutra-for-jira.webp" alt="" width="900" height="760" loading="lazy">
+  <i class="mark" id="sutra-jira" style="--n:0"></i><i class="mark" id="kernos" style="--n:1"></i><i class="mark" id="kernos-reddit" style="--n:2"></i><i class="mark" id="sutra" style="--n:3"></i>
+  <div class="pin" id="pin">
+    <div class="view" id="slot" aria-hidden="true"></div>
+    <article class="piece on"><div class="txt">
       <h2>Sutra <span>for Jira</span></h2>
       <p class="line">"Can they upgrade?" Ask in Jira and get a yes, no or needs approval, with reasons.</p>
       <p class="tags">Hackathon project, Codegeist 2026. Built on Atlassian Forge.</p>
       <p class="acts"><a class="btn" href="/sutra-for-jira/">See how it works<span class="vh">: Sutra for Jira</span></a><a href="https://www.youtube.com/watch?v=HguOPCS1rfY">Watch the demo<span class="vh">: Sutra for Jira</span></a></p>
-    </div></article>
-    <article class="piece" id="kernos-reddit"><div class="txt">
-      <img class="still" src="/assets/img/kernos-reddit.webp" alt="" width="900" height="760" loading="lazy">
+    </div><div class="view sutra-for-jira" aria-hidden="true"><i class="build"></i></div></article>
+    <article class="piece"><div class="txt">
+      <h2>KERNOS <span>for Android</span></h2>
+      <p class="line">A rogue AI has locked the station. Break back in, one puzzle at a time.</p>
+      <p class="tags">Android game, solo project, on Google Play</p>
+      <p class="acts"><a class="btn" href="https://play.google.com/store/apps/details?id=com.corelockdown.game">Get it on Google Play</a><a href="/kernos/">About the game<span class="vh">: KERNOS for Android</span></a></p>
+    </div><div class="view kernos" aria-hidden="true"><i class="build"></i></div></article>
+    <article class="piece"><div class="txt">
       <h2>KERNOS <span>for Reddit</span></h2>
       <p class="line">One puzzle a day, played inside a Reddit post.</p>
       <p class="tags">Reddit Game of the Day Hackathon 2026, solo project</p>
       <p class="acts"><a class="btn" href="https://www.reddit.com/r/kernospuzzles/">Play on Reddit</a><a href="/kernos-reddit/">About the game<span class="vh">: KERNOS for Reddit</span></a></p>
-    </div></article>
-    <article class="piece" id="sutra"><div class="txt">
-      <img class="still" src="/assets/img/sutra.webp" alt="" width="900" height="760" loading="lazy">
+    </div><div class="view kernos-reddit" aria-hidden="true"><i class="build"></i></div></article>
+    <article class="piece"><div class="txt">
       <h2>Sutra</h2>
       <p class="line">Ask out loud, in Hinglish, whether a product works with your setup. Sutra checks the code before it answers.</p>
       <p class="tags">Hackathon project, Build with Gemini 2026. I led the team.</p>
       <p class="acts"><a class="btn" href="/sutra/">See how it works<span class="vh">: Sutra</span></a><a href="https://youtu.be/H8hOm9yeysQ">Watch the demo<span class="vh">: Sutra</span></a></p>
-    </div></article>
+    </div><div class="view sutra" aria-hidden="true"><i class="build"></i></div></article>
+    <nav class="jump" aria-label="Personal projects"><a href="#sutra-jira" class="on" aria-current="true"><b>1</b> <span>Sutra for Jira</span></a><a href="#kernos"><b>2</b> <span>KERNOS for Android</span></a><a href="#kernos-reddit"><b>3</b> <span>KERNOS for Reddit</span></a><a href="#sutra"><b>4</b> <span>Sutra</span></a></nav>
   </div>
 </section>
 
@@ -98,15 +96,15 @@
     <div>
       <h2>How I work</h2>
       <p class="story">Every release should leave the product a little easier to use than the last one. That's the bar I hold myself to.</p>
-      <p>So I listen to feedback, dig for what's really behind it and act on it quickly.</p>
+      <p>So I listen to feedback, dig for what's really behind it and act on it quickly. Here is how that went on my Android game.</p>
     </div>
     <div class="facts panel" id="facts" role="region" aria-roledescription="carousel" aria-label="KERNOS, how I test and ship">
-      <div class="facts-top"><p class="facts-n" aria-hidden="true"><span id="facts-i">1</span> / 4</p><p class="facts-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></p></div>
+      <p class="facts-of"><img src="/assets/img/build-kernos-dark.webp" alt="" width="992" height="942" loading="lazy"><span><b>KERNOS for Android</b> My puzzle game. Closed test on Google Play, 26 Oct to 9 Nov 2026</span></p>
       <div class="facts-cards" id="facts-cards" aria-live="polite">
-        <article class="fact" id="fact-1" aria-roledescription="slide" aria-label="1 of 4"><h3>14 tester reports, every one fixed</h3><p>Six of those fixes went live the same day the tester reported them.</p></article>
-        <article class="fact" id="fact-2" aria-roledescription="slide" aria-label="2 of 4"><h3>Caught before any tester saw it</h3><p>Internal testing on my own phone caught a crashing build, plus six sign in and account bugs.</p></article>
-        <article class="fact" id="fact-3" aria-roledescription="slide" aria-label="3 of 4"><h3>One workflow, requirements to release</h3><p>UI Automator tests play the game end to end on a real phone and emulators, inside an AI-assisted workflow I built.</p></article>
-        <article class="fact" id="fact-4" aria-roledescription="slide" aria-label="4 of 4"><h3>A process that learns from every miss</h3><p>Whenever a bug slipped through, I traced why and added a check so the next release would catch it.</p></article>
+        <article class="fact" id="fact-1" aria-roledescription="slide" aria-label="1 of 4"><h3>14 tester reports in two weeks, all fixed</h3><p>At least 12 people tested the game through Google Play before it opened to everyone. Six fixes went live the same day they were reported.</p></article>
+        <article class="fact" id="fact-2" aria-roledescription="slide" aria-label="2 of 4"><h3>The report that mattered most</h3><p>A tester met six new puzzle types in the first six levels, too much to learn at once. I regrouped the levels by type that day.</p></article>
+        <article class="fact" id="fact-3" aria-roledescription="slide" aria-label="3 of 4"><h3>How a fix reaches a tester</h3><ol class="path"><li>Report</li><li>Reproduce it</li><li>Fix</li><li>Automated play-through on a real phone</li><li>Release on Google Play</li></ol></article>
+        <article class="fact" id="fact-4" aria-roledescription="slide" aria-label="4 of 4"><h3>Every miss adds a check</h3><p>When a bug slipped through, I traced why and added a test, so the next release would catch it.</p></article>
       </div>
       <div class="facts-bar" aria-hidden="true"><i id="facts-bar"></i></div>
       <div class="facts-ctl">
@@ -114,6 +112,7 @@
         <button type="button" class="facts-pause" aria-controls="facts-cards" aria-label="Pause rotation"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
         <button type="button" data-go="1" aria-controls="facts-cards" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
+      <div class="facts-top"><p class="facts-n" aria-hidden="true"><span id="facts-i">1</span> / 4</p><p class="facts-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></p></div>
     </div>
   </div>
 </section>
@@ -129,7 +128,7 @@
           <ul>
             <li>I run our sprints: I draft the requirements, set the team's priorities and coordinate the daily scrum.</li>
             <li>I take browser extension features end to end, from impact analysis and design through build, testing and documentation.</li>
-            <li>I bridge engineering and product thinking to design user-centric experiences, translating technical failures into clear, actionable guidance.</li>
+            <li>I took SAP password rotation from development through rollout, working with DevOps, implementation and customer teams.</li>
           </ul></div></details>
         <details><summary>RPA recorder for legacy desktop applications</summary><div>
           <p>Many enterprise applications are legacy thick clients with no API, so automating through the UI is often the only option.</p>
