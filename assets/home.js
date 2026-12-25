@@ -1,4 +1,5 @@
 // Scroll decides which moment of the film you see. The page's own elements decide where the bead sits.
+import {speed,SLOW,MIDDLING,small} from './able.js';
 const $=s=>document.querySelector(s),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)');let K,S,FIT;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const name=$('#name'),hero=$('.hero');
@@ -64,10 +65,14 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   if(calm.matches){const s=g<2.97?REST:g<3.3?3.03:g>=WAIT?DONE:HOLD.reduce((b,h)=>Math.abs(h[1]-g)<Math.abs(b-g)?h[1]:b,HOLD[0][1]);if(s!=t||K.size.dirty||scrollY!=seen)still=16;if(still-->0){t=s;seen=scrollY;K.size.dirty=false;const o=view();S.paint(t,{live:0,pointer:[0,0],...o})}return}
   if(Math.abs(g-t)>3)t=g; else{const top=t<REST||g==DONE?1:2.6;t+=clamp((g-t)*(1-Math.exp(-dt*9)),-top*dt,top*dt);if(t<REST&&g>=REST||g==DONE)t=Math.min(g,t+Math.max(0,dt-Math.abs((g-t)*(1-Math.exp(-dt*9)))))}
   live+=dt;for(const i of[0,1])ptr[i]+=(want[i]-ptr[i])*Math.min(1,dt*5);
-  const o=view();S.paint(t,{live,pointer:ptr,...o});if(live>1)K.pace(raw)
+  if(live>1)K.pace(raw);const o=view();S.paint(t,{live,pointer:ptr,...o})
 }
-async function start(){try{K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
+// the words never wait long for the picture: they come with the bead on a fast phone, and before it on a slow one
+let shown=0;const show=()=>{if(shown)return;shown=performance.now();name.offsetWidth;root.classList.add('go')};
+const rest=ms=>new Promise(r=>setTimeout(r,ms));
+async function start(){try{if(small){root.classList.add('quick');show();await rest(1400)}
+    const ms=speed();if(ms>SLOW)throw Error('this machine would draw it blurry');if(ms>MIDDLING&&!small){show();await rest(1700)}K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
     if(!calm.matches&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
-    const g=goal();if(g>REST+.05)t=g;root.classList.add('go');last=performance.now();requestAnimationFrame(frame);window.__film={get t(){return t},get q(){return K.state()},S}
-  }catch(e){root.classList.remove('live');root.classList.add('go');console.info('Showing still pictures:',e.message)}}
-start();setTimeout(()=>root.classList.add('go'),2500);
+    show();const g=goal();t=g>REST+.05?g:Math.min(REST,.30+(performance.now()-shown)/1000);last=performance.now();requestAnimationFrame(frame);window.__film={get t(){return t},get q(){return K.state()},S}
+  }catch(e){root.classList.remove('live');show();console.info('Showing still pictures:',e.message)}}
+setTimeout(show,900);start();

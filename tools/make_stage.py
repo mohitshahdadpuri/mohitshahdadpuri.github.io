@@ -67,16 +67,28 @@ sub("let prog={},fbo={},txt;","let prog={},fbo={};")
 sub("fbo={obj:target(w,h,true),acc:target(w,h,true),sha:target(VW/4,VH/4,true)}","fbo={obj:target(w,h,true),h0:target(VW,VH,true),h1:target(VW,VH,true),sha:target(Math.ceil(VW/4),Math.ceil(VH/4),true)};fresh=true")
 cut("const F_ACC=","const F_OUT=","""// clean edges: every frame looks through a slightly different point, and is blended into the last picture
 const F_ACC=`#version 300 es
-precision highp float;uniform sampler2D uCur,uHis;uniform vec4 uA;uniform float uK;uniform vec2 uRes;out vec4 o;
-void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 c=texture(uCur,uv-uA.xy),a=c,b=c;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 s=texture(uCur,uv+vec2(x,y)*uA.zw);a=min(a,s);b=max(b,s);}
- o=mix(clamp(texture(uHis,uv),a,b),c,uK);}`;
-const JIT=Array.from({length:16},(_,i)=>[2,3].map(b=>{let f=1,r=0,n=i+1;while(n){f/=b;r+=f*(n%b);n=Math.floor(n/b)}return r-.5}));let fr=0,fresh=true;
+precision highp float;uniform sampler2D uCur,uHis,uMov;uniform vec4 uA;uniform float uK;uniform vec2 uRes;out vec4 o;
+void main(){vec2 uv=gl_FragCoord.xy/uRes,at=(uv-uA.xy)/uA.zw;ivec2 i=ivec2(floor(at)),top=textureSize(uCur,0)-1;vec4 c=vec4(0),a=vec4(1e3),b=-a,m=vec4(0,0,-1e3,0);float ws=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=clamp(i+ivec2(x,y),ivec2(0),top);vec4 s=texelFetch(uCur,q,0),v=texelFetch(uMov,q,0);vec2 d=vec2(q)+.5-at;float w=exp(-2.2*dot(d,d));c+=s*w;ws+=w;a=min(a,s);b=max(b,s);if(v.w>0.&&v.z>m.z)m=v;}c/=ws; // the nearest shape decides, so its whole edge moves with it
+ vec2 was=uv-m.xy;bool off=any(lessThan(was,vec2(0)))||any(greaterThan(was,vec2(1))); // the same spot on the same shape, one frame ago
+ o=mix(clamp(texture(uHis,was),a,b),c,off?1.:uK);}`;
+const JIT=Array.from({length:16},(_,i)=>[2,3].map(b=>{let f=1,r=0,n=i+1;while(n){f/=b;r+=f*(n%b);n=Math.floor(n/b)}return r-.5}));let fr=0,fresh=true,before=null;
+// how each shape moved since the last frame: a spot p on it now was at turn*p+shift then
+function moved(sc){const T=[],B=[];sc.list.forEach((s,i)=>{if(i&&!(s.h[0]>.004))return;const o=before?before.sc.list[i]:s,f=s.h.map((v,k)=>v>.004&&o.h[k]>.004?cl(o.h[k]/v,.5,2):1),m=s.m,A=mul(o.m.map((v,k)=>v*f[k%3]),[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]),q=mv(A,s.p);T.push(A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]);B.push(o.p[0]-q[0],o.p[1]-q[1],o.p[2]-q[2])});return[new Float32Array(T),new Float32Array(B)]}
 """)
+# the solids also write down how far each spot moved on screen, so smooth edges stay smooth while things move
+sub("uniform vec2 uJit;","uniform vec2 uJit;uniform mat3 uTurn[N];uniform vec3 uShift[N];uniform vec4 uCam0;")
+sub("uniform float uSat,uGl,uPs;out vec4 o;","uniform float uSat,uGl,uPs;layout(location=0) out vec4 o;layout(location=1) out vec4 mov;")
+sub("rd=normalize(vec3(u,-D));o=vec4(0);","rd=normalize(vec3(u,-D));o=vec4(0);mov=vec4(0);")
+sub("alb/=ws;em/=ws;","alb/=ws;em/=ws;\n {vec3 b=uTurn[id]*p+uShift[id];vec2 s=rot(uCam0.w)*((b.xy-uCam0.xy)*D/(D-b.z))*uCam0.z;mov=vec4((gl_FragCoord.xy+uJit-.5*uRes-s*.5*uRes.y)/uRes,p.z,1);}")
+sub("for(const k in fbo){gl.deleteTexture(fbo[k].t);","for(const k in fbo){gl.deleteTexture(fbo[k].t);if(fbo[k].mov)gl.deleteTexture(fbo[k].mov);")
+sub("fresh=true}\nfunction common","{const O=fbo.obj,t=O.mov=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,O.w,O.h,0,gl.RGBA,gl.HALF_FLOAT,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,O.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1])}fresh=true}\nfunction common")
+
 i=js.index("function renderAt(")
 js=js[:i]+r"""function renderAt(p,m){const O=fbo.obj,c=camera(p,m),sc=solids(m),t=m.k<1?m.a:m.b,beady=along(m,x=>isBead(x)?1:0),q=prog.obj.u;gl.disable(gl.BLEND);
-  common(prog.obj,O.w,O.h,c,sc,along(m,grooveAt));gl.uniform1f(q.uSat,lerp(.30,.78,beady));gl.uniform1f(q.uGl,along(m,glint)+.08*sin(W*.6));gl.uniform1f(q.uPs,t>H.jira-LEAD.jira&&t<H.jira?lerp(1,.18,smooth(P(t,H.jira-.10,H.jira))):.18);gl.uniform3f(q.uGlow,...sc.glow);gl.uniform3fv(q.uAcc,COL.accent);gl.uniform2f(q.uJit,JIT[fr%16][0],JIT[fr%16][1]);gl.uniform3f(q.uTnt,...LOOK.tint);gl.uniform3f(q.uFill,...LOOK.fill);draw(O);
+  common(prog.obj,O.w,O.h,c,sc,along(m,grooveAt));gl.uniform1f(q.uSat,lerp(.30,.78,beady));gl.uniform1f(q.uGl,along(m,glint)+.08*sin(W*.6));gl.uniform1f(q.uPs,t>H.jira-LEAD.jira&&t<H.jira?lerp(1,.18,smooth(P(t,H.jira-.10,H.jira))):.18);gl.uniform3f(q.uGlow,...sc.glow);gl.uniform3fv(q.uAcc,COL.accent);gl.uniform2f(q.uJit,JIT[fr%16][0],JIT[fr%16][1]);gl.uniform3f(q.uTnt,...LOOK.tint);gl.uniform3f(q.uFill,...LOOK.fill);if(fresh)before=null;{const[T,B]=moved(sc),k=before?before.c:c;gl.uniformMatrix3fv(q.uTurn,false,T);gl.uniform3fv(q.uShift,B);gl.uniform4f(q.uCam0,k.x,k.y,k.z,k.roll)}before={sc,c};draw(O);
   common(prog.sha,fbo.sha.w,fbo.sha.h,c,sc,0);draw(fbo.sha);
-  const A=fbo['h'+fr%2],B=fbo['h'+(fr+1)%2],w=prog.acc.u;gl.useProgram(prog.acc.p);gl.viewport(0,0,VW,VH);tex(0,O.t,w.uCur);tex(1,B.t,w.uHis);gl.uniform2f(w.uRes,VW,VH);gl.uniform4f(w.uA,JIT[fr%16][0]/O.w,JIT[fr%16][1]/O.h,1/O.w,1/O.h);gl.uniform1f(w.uK,fresh?1:.14);draw(A);fresh=false;fr++;
+  const A=fbo['h'+fr%2],B=fbo['h'+(fr+1)%2],w=prog.acc.u;gl.useProgram(prog.acc.p);gl.viewport(0,0,VW,VH);tex(0,O.t,w.uCur);tex(1,B.t,w.uHis);tex(2,O.mov,w.uMov);gl.uniform2f(w.uRes,VW,VH);gl.uniform4f(w.uA,JIT[fr%16][0]/O.w,JIT[fr%16][1]/O.h,1/O.w,1/O.h);gl.uniform1f(w.uK,fresh?1:.14);draw(A);fresh=false;fr++;
   const u=prog.out.u;common(prog.out,VW,VH,c,sc,0);tex(0,A.t,u.uObj);tex(1,fbo.sha.t,u.uSha);
   const s0=string(m.a),s1=string(m.b),s={tent:mixN(s0.tent,s1.tent,m.k),stand:mixN(s0.stand,s1.stand,m.k),idle:lerp(s0.idle,s1.idle,m.k)},hx=along(m,heroX);gl.uniform1f(u.uT,t+W);gl.uniform1f(u.uGrain,C.finish.grain);gl.uniform1f(u.uVig,LOOK.vig);gl.uniform4f(u.uLook,LOOK.floor,LOOK.lineK,LOOK.dust,LOOK.shade);gl.uniform1f(u.uLight,1+.12*sin(W*1.3)+along(m,x=>[H.strike,H.sutra,H.jira,H.kernos,H.reddit,H.final].reduce((q,h)=>q+(x>=h?.16*exp(-5*(x-h)):0),0)));
   gl.uniform3fv(u.uBg,COL.canvas);gl.uniform3fv(u.uEdge,COL.canvasEdge);gl.uniform3fv(u.uThr,COL.thread);gl.uniform3fv(u.uCtr,COL.counter);gl.uniform3f(u.uTent,...s.tent);gl.uniform4f(u.uStand,...s.stand);gl.uniform1f(u.uIdle,s.idle);

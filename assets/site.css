@@ -30,7 +30,7 @@ a:hover{text-decoration-thickness:2px}
 .acts{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}.acts a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
 .thread{position:relative}
 html:not(.live) .thread::before{content:"";position:absolute;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:50%;height:2px;background:var(--thread)}
-html:not(.live) .thread::after{content:"";position:absolute;right:8%;top:50%;width:2.6rem;height:2.6rem;margin-top:-1.3rem;border-radius:50%;background:var(--red)}
+html:not(.live) .thread::after{content:"";position:absolute;right:8%;top:50%;width:2.6rem;height:2.6rem;margin-top:-1.3rem;border-radius:50%;background:radial-gradient(circle at 36% 28%,color-mix(in oklab,var(--red) 58%,#fff),var(--red) 42%,color-mix(in oklab,var(--red) 62%,#000));box-shadow:0 .5rem 1rem -.2rem rgb(0 0 0/.35)}
 
 /* opening */
 .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:calc(var(--bar) + 8px) 0 32px}
@@ -43,7 +43,9 @@ html:not(.live) .thread::after{content:"";position:absolute;right:8%;top:50%;wid
 .resume{position:fixed;z-index:9;right:var(--side);bottom:24px}
 .js .hero .ch{display:inline-block;opacity:0;transform:translateY(.24em)}
 .js .hero :is(.hi,.role,.lead,.acts){opacity:0;transform:translateY(14px)}
-.js.go .hero .ch,.js.go .hero :is(.hi,.role,.lead,.acts){opacity:1;transform:none;transition:opacity .28s linear var(--d,0s),transform .7s var(--out) var(--d,0s)}
+.js:not(.go) .hero :is(.hi,.role,.lead,.acts){animation:late 0s 3s forwards}@keyframes late{to{opacity:1;transform:none}} /* if the script never arrives */
+.quick .hero *{--k:.3}
+.js.go .hero .ch,.js.go .hero :is(.hi,.role,.lead,.acts){opacity:1;transform:none;transition:opacity .28s linear calc(var(--d,0s)*var(--k,1)),transform .7s var(--out) calc(var(--d,0s)*var(--k,1))}
 
 /* what I do */
 .what{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:12vh 0}
@@ -152,4 +154,5 @@ html .legal .thread::before{left:-50vw;right:-50vw}html .legal .thread::after{wi
 @media (max-height:640px) and (min-width:821px){.hero h1{font-size:min(9vw,17vh)}.hero .thread{height:12vh}.contact h2{font-size:min(12.4vw,26vh)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}.js .hero .ch,.js .hero :is(.hi,.role,.lead,.acts){opacity:1;transform:none}}
 @media (max-width:430px){.acts{column-gap:18px}.btn{padding:0 18px}}
+@media (max-width:383px){.bar{font-size:.95rem}.bar nav{gap:13px}.bar nav+.mode{margin-left:3px}}
 @media (max-width:359px){.bar nav{gap:14px}.bar nav a[href$='#experience']{display:none}}

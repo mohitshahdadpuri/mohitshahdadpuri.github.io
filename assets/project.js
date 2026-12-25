@@ -1,4 +1,5 @@
 // A project page: its build puts itself together, then stays with the heading.
+import {speed,SLOW} from './able.js';
 const $=s=>document.querySelector(s),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)');
 const bar=$('.bar'),sheet=$('.sheet'),slot=$('#slot'),canvas=$('#stage'),n=+document.body.dataset.scene;
 const [from,to]=[[3.22,3.9],[4.22,5.12],[5.42,6.42],[6.42,7.4]][n];
@@ -10,8 +11,8 @@ function view(){const{w,h}=K.size,r=slot.getBoundingClientRect(),z=Math.min(r.wi
 function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(raw/1000,.05);last=now;if(document.hidden||sheet.getBoundingClientRect().top<=0)return;
   if(calm.matches){if(K.size.dirty||scrollY!=seen){still=16;K.size.dirty=false;seen=scrollY}if(still-->0)K.S.paint(to,{live:0,pointer:[0,0],...view()});return}
   t=Math.min(to,t+dt);live+=dt;for(const i of[0,1])ptr[i]+=(want[i]-ptr[i])*Math.min(1,dt*5);
-  K.S.paint(t,{live,pointer:ptr,...view()});if(live>1.5)K.pace(raw)}
-(async()=>{try{K=await import('./kit.js');await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
+  if(live>1.5)K.pace(raw);K.S.paint(t,{live,pointer:ptr,...view()})}
+(async()=>{try{if(speed()>SLOW)throw Error('this machine would draw it blurry');K=await import('./kit.js');await document.fonts.ready;K.open(canvas);if(!calm.matches)K.tune(view);root.classList.add('live');
     if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
     last=performance.now();requestAnimationFrame(frame)}
   catch(e){root.classList.remove('live');console.info('Showing a still picture:',e.message)}})();
