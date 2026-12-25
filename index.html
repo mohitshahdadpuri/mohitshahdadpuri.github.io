@@ -144,9 +144,17 @@
           <p>Privileged SAP accounts need regular credential rotation. I built the rotation workflow on SAP GUI Scripting with VBScript, then added reconciliation, which checks that the vaulted password still matches the target system, and auto-heal, which restores it when the two drift apart.</p>
           <p>I built wait and retry handling for synchronization timeouts, plus recovery when control IDs fail to resolve. I led the development and took it through rollout with DevOps, implementation and customer teams.</p>
           <p class="with">VBScript, SAP GUI Scripting</p></div></details>
-        <details><summary>Making browser, desktop and server work together</summary><div>
-          <p>Some of my work spans three places at once: a browser extension, a Windows program and a server. I built the messaging between them with Native Messaging and WebSocket, tested it with many connections at the same time, and handled what happens when one part stops responding.</p>
-          <p class="with">JavaScript, Chrome Manifest V3, C#, Native Messaging, WebSocket</p></div></details>
+        <details><summary>Native Messaging and real-time streaming</summary><div>
+          <p>I built the Native Messaging bridge between our Chrome extension and the Windows host application, and WebSocket-based real-time session streaming between client and server. I load-tested the streaming under many concurrent connections and added recovery for components that stop responding.</p>
+          <p class="with">C#, JavaScript, Native Messaging, WebSocket</p></div></details>
+        <details><summary>Browser extension for web RPA</summary><div>
+          <p>I work on our Manifest V3 Chrome extension, which automates web applications the way the desktop recorder does thick clients.</p>
+          <ul>
+            <li>Web RPA for single sign-on into web consoles.</li>
+            <li>Automated password rotation on web-based target systems.</li>
+            <li>URL restriction, which keeps a session to the pages a user is allowed to reach.</li>
+          </ul>
+          <p class="with">JavaScript, Chrome Manifest V3</p></div></details>
         <p class="note">This describes my own work in general terms. The views are mine, not ARCON's. The projects on this site are personal and are not ARCON products.</p>
       </div>
     </div>
