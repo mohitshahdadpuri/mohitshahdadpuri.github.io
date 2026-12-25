@@ -130,14 +130,14 @@
             <li>I take browser extension features end to end, from impact analysis and design through build, testing and documentation.</li>
             <li>I bridge engineering and product thinking to design user-centric experiences, translating technical failures into clear, actionable guidance.</li>
           </ul></div></details>
-        <details><summary>Teaching software to use other software</summary><div>
-          <p>Many important business applications are old desktop programs with no API. Often the only practical way to automate them is through the screen, as a person would.</p>
-          <p>I built a Windows recorder. You point at a window and click through the task once. It saves what you did as a connector that can be replayed later.</p>
+        <details><summary>RPA recorder for legacy desktop applications</summary><div>
+          <p>Many enterprise applications are legacy thick clients with no API, so automating through the UI is often the only option.</p>
+          <p>I built a Windows recorder in C# and WPF that captures a task once and saves it as a replayable connector.</p>
           <ul>
-            <li>.NET and Java applications describe their screens in completely different ways, so each needed its own detection.</li>
-            <li>An application can move, resize or open new windows while you are recording. The recorder follows those changes as they happen.</li>
-            <li>Some controls are invisible to the standard automation tools. I researched image-based recognition for those.</li>
-            <li>The recorder runs on the desktop, but people build connectors in the browser. I linked the two so steps appear on the page as they are recorded.</li>
+            <li>Built separate element detection for .NET apps (Windows UI Automation) and Java apps (Java Access Bridge).</li>
+            <li>Kept recordings stable while the target app moves, resizes or opens new windows.</li>
+            <li>Researched image-based recognition for controls that UI Automation can't see.</li>
+            <li>Linked the desktop recorder to the browser-based connector builder over Native Messaging, so steps appear live as they're recorded.</li>
           </ul>
           <p class="with">C#, WPF, Windows UI Automation, Java Access Bridge, Native Messaging, JavaScript</p></div></details>
         <details><summary>SAP passwords that change themselves</summary><div>
