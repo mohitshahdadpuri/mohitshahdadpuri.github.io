@@ -8,10 +8,20 @@ if(!calm.matches){let i=0;name.setAttribute('aria-label','Mohit Shahdadpuri');na
   for(const w of name.querySelectorAll('.w')){const t=w.textContent;w.textContent='';w.setAttribute('aria-hidden','true');for(const c of t){const s=document.createElement('span');s.className='ch';s.textContent=c;s.style.setProperty('--d',(i<5?.10+i*.03:.42+(i-5)*.045).toFixed(3)+'s');w.append(s);i++}}
   [['.hi',.05],['.role',.75],['.lead',.9],['.acts',1.0]].forEach(([s,d])=>hero.querySelector(s).style.setProperty('--d',d+'s'))}
 
-// ---- the hint, before and after
-{const b=$('#board'),dots=[2,11,15,27,31,36,46];for(let i=0;i<49;i++){const c=document.createElement('i');if(dots.includes(i))c.classList.add('s');if(Math.floor(i/7)==5){c.classList.add('r');c.style.setProperty('--c',i%7)}b.append(c)}
- const h=$('#hint'),say={before:'Look along row 6.',after:'Look along row 6. The row lights up on the board.'};
- h.querySelectorAll('button').forEach(x=>x.onclick=()=>{h.dataset.state=x.dataset.to;$('#hint-say').textContent=say[x.dataset.to];h.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y==x))})}
+// ---- how I work: four cards, one at a time
+{const f=$('#facts'),cards=[...f.querySelectorAll('.fact')],dots=[...f.querySelectorAll('.facts-dots i')],num=$('#facts-i'),bar=$('#facts-bar'),list=$('#facts-cards'),pb=f.querySelector('.facts-pause'),DUR=5500;
+ let i=0,el=0,prev=0,held=false,hover=false,focus=false,seen=false;
+ const rolling=()=>!calm.matches&&!held&&!hover&&!focus&&seen&&!document.hidden;
+ const sync=()=>{f.classList.toggle('calm',calm.matches);f.classList.toggle('paused',held);pb.setAttribute('aria-label',held?'Play rotation':'Pause rotation');list.setAttribute('aria-live',rolling()?'off':'polite')}; // quiet while it turns by itself, so screen readers aren't interrupted
+ const show=k=>{i=(k+cards.length)%cards.length;cards.forEach((c,j)=>{c.classList.toggle('on',j==i);c.setAttribute('aria-hidden',j!=i)});dots.forEach((d,j)=>d.classList.toggle('on',j==i));num.textContent=i+1;el=0;bar.style.transform='scaleX(0)'};
+ f.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(i+ +b.dataset.go));
+ pb.onclick=()=>{held=!held;sync()};
+ f.addEventListener('pointerenter',e=>{if(e.pointerType=='mouse'){hover=true;sync()}});f.addEventListener('pointerleave',()=>{hover=false;sync()});
+ f.addEventListener('focusin',()=>{focus=true;sync()});f.addEventListener('focusout',e=>{focus=f.contains(e.relatedTarget);sync()});
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;sync()},{threshold:.5}).observe(f);
+ calm.addEventListener('change',()=>{show(0);sync()});
+ (function tick(t){requestAnimationFrame(tick);const dt=prev?Math.min(t-prev,100):0;prev=t;if(!rolling())return;el+=dt;if(el>=DUR)show(i+1);else bar.style.transform=`scaleX(${el/DUR})`})(0);
+ show(0);sync()}
 
 // ---- header colour follows what is under it
 const bar=$('.bar'),sheet=$('#sheet'),work=$('#work'),contact=$('#contact');
