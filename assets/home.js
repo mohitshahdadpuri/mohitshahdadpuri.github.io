@@ -48,6 +48,7 @@ let at='',t=HERO,dip=0,live=0,last=0,ptr=[0,0],want=[0,0];
 const box=e=>e.getBoundingClientRect(),mid=e=>{const r=box(e);return[r.left+r.width/2,r.top+r.height/2,r]};
 const ndc=(x,y)=>[(x-K.size.w/2)/(K.size.h/2),(K.size.h/2-y)/(K.size.h/2)];
 function endX(e){const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().right}
+const beside=matchMedia('(min-width:821px),(max-height:480px) and (min-width:480px)'); // words beside the picture, as in site.css
 const covered=()=>{const r=box(sheet);return r.top<=0&&r.bottom>=innerHeight};
 
 // where on the page are we: the opening, the second string, one of the projects, or the end
@@ -60,7 +61,7 @@ function view(z){const half=K.size.h/2,put=(a,b,x,y,zoom)=>{const p=ndc(x,y);ret
   else if(z=='what'){const[,y,r]=mid($('#thread-what'));v=[put(0,99,K.size.w*(innerWidth<=820?.72:.6),y,r.height*.25/(S.LAYOUT.beadR*half))]}
   else if(z=='end'){const th=box($('#thread-end')),er=box(end),fs=parseFloat(getComputedStyle(end).fontSize),R=fs*.105,zz=R/(S.LAYOUT.finalBeadR*half),y=th.top+th.height*.42,x=Math.min(endX(end)+fs*.07+R,K.size.w-R-6);
     v=[put(0,99,x,y,zz)];fall=(ndc(0,y)[1]-ndc(0,er.top+er.height/2+fs*.352-R)[1]/.987)/zz}
-  else{const[x,y,r]=mid(slot);v=HOLD.map(([a,b],i)=>{const n=S.ORDER[i],px=Math.min(r.width*.95/FIT[n][0],r.height*.9/FIT[n][1]),o=S.OFFSET[n];return put(i?a-.04:0,i==3?99:b,x-o[0]*px,y+o[1]*px,px/half)});if(innerWidth>820)edge=ndc(r.left,0)[0]} // the string starts beside the words, not through them
+  else{const[x,y,r]=mid(slot);v=HOLD.map(([a,b],i)=>{const n=S.ORDER[i],px=Math.min(r.width*.95/FIT[n][0],r.height*.9/FIT[n][1]),o=S.OFFSET[n];return put(i?a-.04:0,i==3?99:b,x-o[0]*px,y+o[1]*px,px/half)});if(beside.matches)edge=ndc(r.left,0)[0]} // the string starts beside the words, not through them
   return{tour:true,view:v,fall,edge}}
 
 // next door: let one build turn into the other. Anywhere further, or late: a quick fade, then the right one

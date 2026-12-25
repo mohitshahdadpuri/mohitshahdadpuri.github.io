@@ -183,3 +183,16 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;padding:36px 
 @media (max-width:383px){.bar{font-size:.95rem}.bar nav{gap:13px}.bar nav+.mode{margin-left:3px}}
 @media (max-width:374px){.piece .acts{gap:0 12px;font-size:.98rem}.piece .btn{padding:0 11px}}
 @media (max-width:359px){.piece .acts{gap:0 10px;font-size:.9rem}.piece .btn{padding:0 9px}.bar nav{gap:14px}.bar nav a[href$='#experience']{display:none}}
+/* a phone turned sideways: words on the left, picture on the right, everything smaller. The scripts use the same rule */
+@media (max-height:480px) and (min-width:480px){
+  :root{--bar:48px;--pad:clamp(20px,3.6vw,40px)}
+  .hero{padding:calc(var(--bar) + 2px) 0 10px}.hero h1{font-size:min(8.4vw,18vh)}.hi{margin-bottom:.1em}.name .w{display:inline-block}.hero .thread{--th:12vh}.role{font-size:min(1.2rem,5.6vh)}.hero .lead{font-size:.95rem;line-height:1.36;max-width:none;margin:4px 0 8px}
+  .hero .btn,.piece .btn,.contact .btn{min-height:44px;padding:0 14px;font-size:.95rem}
+  .what h2{font-size:min(8vw,18vh)}.three{grid-template-columns:1.15fr 1.3fr 1fr;gap:20px;font-size:.95rem}
+  .pin{grid-template:minmax(0,1fr) auto/minmax(0,1.12fr) minmax(0,1fr)}.pin .view{grid-area:1/2;margin:0 10px 0 0}.txt{grid-area:1/1;align-self:center;padding:0 0 0 var(--side)}
+  .piece h2{font-size:min(6.4vw,13vh)}.piece h2 span{display:inline-block;margin-left:.1em}.pin .line{font-size:1rem;line-height:1.3;margin:.25em 0}.pin .tags{font-size:.86rem;line-height:1.3;margin-bottom:.5em}.piece .acts{gap:0 14px;flex-wrap:nowrap;white-space:nowrap;font-size:.92rem}.piece .btn{font-size:1em;padding:0 12px}
+  .jump{grid-area:2/1/3/3;padding:0 var(--side) 2px}
+  .contact{padding-top:var(--bar)}.contact>.wrap{margin-block:1vh auto}.contact h2{font-size:min(11vw,19vh);margin-bottom:.12em}.contact .thread{--th:0px}.contact .lead{font-size:1rem;margin-bottom:10px;max-width:none}.addr{margin-top:2px}
+  .phero{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-content:center;min-height:100vh;min-height:100svh;padding-top:var(--bar);padding-bottom:8px}.phero .right{order:0}.view.big{height:calc(100vh - var(--bar) - 16px);height:calc(100svh - var(--bar) - 16px)}.phero h1{font-size:min(6.2vw,15vh);white-space:nowrap}.phero h1 span{display:inline-block;margin-left:.1em}.phero .line{font-size:1rem;line-height:1.3;margin:.3em 0}.phero .tags{font-size:.86rem;line-height:1.3;margin-bottom:.6em}.phero .btn{min-height:44px;padding:0 14px;font-size:.95rem}
+}
+@media (max-height:300px) and (min-width:480px){.pin .tags{display:none}.hero{padding-bottom:6px}.hero h1{font-size:min(7.6vw,14.5vh)}.hero .thread{--th:9.5vh}.hero .lead{font-size:.88rem;line-height:1.3;margin:2px 0 6px}}
