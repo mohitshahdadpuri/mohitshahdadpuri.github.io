@@ -114,7 +114,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;padding:36px 
 .sheet section.block{padding-top:clamp(60px,7.4vw,120px)}.sheet section.first .body{font-size:clamp(1.3rem,2.05vw,1.95rem);line-height:1.38;max-width:29em}
 .does{list-style:none;padding:0}.does li{padding:16px 0;border-bottom:1px solid var(--rule)}.does li:first-child{padding-top:0}.does li:last-child{border:0}
 .sheet section.shots{padding-top:clamp(56px,7vw,110px)}.shots figure{margin:0}.shots img{display:block;width:100%;height:auto;border-radius:14px}.shots figcaption{color:var(--mute)}
-.phones{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:clamp(14px,3vw,48px);align-items:start}.phones figure:nth-child(2){margin-top:clamp(20px,5vw,72px)}.phones img{border-radius:clamp(14px,1.8vw,26px)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:clamp(14px,3vw,48px);align-items:start}.phones img{border-radius:clamp(14px,1.8vw,26px)}
 .shots .side{display:grid;grid-template-columns:minmax(0,560px) minmax(0,22em);gap:clamp(20px,3vw,48px);align-items:start;margin-top:clamp(28px,4vw,56px)}.shots .side figcaption{margin:0}.shots .one{max-width:1080px}.shots .one img,.shots picture img,.shots .side img{border:1px solid var(--rule)}.sheet section.near{padding-top:clamp(28px,3vw,44px)}
 .count{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(20px,3vw,48px)}.count .panel{border-radius:20px;padding:clamp(22px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
 .num{font:400 clamp(4rem,9.4vw,9rem)/.9 ArchivoDisplay,Archivo,sans-serif;letter-spacing:-.03em}.num span{font:400 .2em/1 Archivo,sans-serif;letter-spacing:0;color:var(--soft)}
@@ -134,7 +134,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;padding:36px 
   .contact h2{font-size:12.6vw}
   .phero{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;min-height:0;padding-bottom:48px}.phero .right{order:-1}#slot.big{height:44vh;height:44svh}.phero h1{font-size:clamp(3rem,16vw,6rem)}
   .block .wrap,.count,.shots .side{grid-template-columns:minmax(0,1fr)}
-  .phones{grid-template-columns:repeat(3,min(68vw,300px));justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--pad));padding:0 var(--pad) 8px;scroll-padding:var(--pad)}.phones figure{scroll-snap-align:start}.phones figure:nth-child(2){margin-top:0}
+  .phones{grid-template-columns:repeat(3,min(68vw,300px));justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--pad));padding:0 var(--pad) 8px;scroll-padding:var(--pad)}.phones figure{scroll-snap-align:start}
 }
 @media (max-height:640px) and (min-width:821px){.hero h1{font-size:min(9vw,17vh)}.hero .thread{height:12vh}.contact h2{font-size:min(12.4vw,26vh)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}.js .hero .ch,.js .hero :is(.hi,.role,.lead,.acts){opacity:1;transform:none}}
