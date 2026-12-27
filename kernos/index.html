@@ -18,11 +18,11 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script>/* A picture that fails on a weak connection is tried again: after 1, 3 and 8 seconds, and when the phone is back online. */
-(()=>{const gaps=[1000,3000,8000],tries=new WeakMap(),failed=new Set();
-const again=i=>{const u=new URL(i.src);u.searchParams.set('retry',Date.now());i.src=u};
+(()=>{const gaps=[1000,3000,8000],failed=new Set();let tries=new WeakMap();
+const again=i=>{if(!failed.delete(i))return;const u=new URL(i.src);u.searchParams.set('retry',Date.now());i.src=u};
 addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLImageElement))return;failed.add(i);const n=tries.get(i)||0;if(n<gaps.length){tries.set(i,n+1);setTimeout(again,gaps[n],i)}},true);
 addEventListener('load',e=>failed.delete(e.target),true);
-addEventListener('online',()=>failed.forEach(i=>{tries.set(i,0);again(i)}))})()</script>
+addEventListener('online',()=>{tries=new WeakMap();failed.forEach(again)})})()</script>
 <script src="/assets/mode.js"></script>
 <link rel="modulepreload" href="/assets/able.js">
 <script type="module" src="/assets/project.js"></script>
