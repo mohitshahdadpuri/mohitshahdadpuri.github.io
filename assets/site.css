@@ -138,6 +138,10 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;padding:36px 
 .block .wrap{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:14px clamp(28px,6vw,110px)}.block h2{font-size:clamp(1.8rem,3.1vw,3.1rem);margin:0}.block .body{max-width:44em;display:grid;gap:18px}
 .sheet section.block{padding-top:clamp(48px,4.8vw,80px)}.sheet section.first .body{font-size:clamp(1.3rem,2.05vw,1.95rem);line-height:1.38;max-width:29em}
 .does{list-style:none;padding:0}.does li{padding:16px 0;border-bottom:1px solid var(--rule)}.does li:first-child{padding-top:0}.does li:last-child{border:0}
+.shots .film{max-width:1000px;margin:0 auto}.film video{display:block;width:100%;height:auto;border-radius:14px;background:#141512}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(18px,3vw,44px)}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px}.nums dt{color:var(--soft);line-height:1.35}.nums dd{margin:0;font:400 clamp(2.5rem,4vw,3.7rem)/1 ArchivoDisplay,Archivo,sans-serif;letter-spacing:-.03em;color:var(--fg)}
+.fact .nums{gap:14px 18px;margin-bottom:14px}.fact .nums dd{font-size:clamp(1.8rem,2.5vw,2.4rem)}.fact .nums dt{font-size:1rem}.how .ai{margin-top:1em}
+.when h3{margin-bottom:.3em}.when ul{padding-left:1.2em;margin-top:.6em}.does.when ul li{padding:5px 0;border:0}
 .sheet section.shots{padding-top:clamp(44px,4.4vw,72px)}.shots figure{margin:0}.shots img{display:block;width:100%;height:auto;border-radius:14px}.shots figcaption{color:var(--mute)}
 .phones{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:clamp(14px,3vw,48px);align-items:start}.phones img{border-radius:clamp(14px,1.8vw,26px)}
 /* Sutra for Jira: one request, two views, one screen */
