@@ -80,7 +80,7 @@ main{overflow-x:clip}
 .line{font-size:clamp(1.2rem,1.8vw,1.7rem);line-height:1.36;max-width:21em;margin:.8em 0 .55em}
 .tags{color:var(--mute);margin-bottom:1.3em;text-wrap:balance}
 .view,.build,#stage{pointer-events:none}
-.jump{position:relative;z-index:3;grid-area:2/1/3/3;display:flex;gap:clamp(18px,2.6vw,44px);padding:0 var(--side) 18px;font-size:1rem}.jump a{flex:1;display:inline-flex;align-items:center;gap:.5em;min-height:44px;color:var(--mute);text-decoration:none;border-top:2px solid color-mix(in oklab,var(--mute) 42%,transparent);transition:border-color .2s,color .2s}.jump a:hover{color:var(--fg)}.jump a.on{color:var(--fg);border-color:var(--red)}.jump b{font-weight:650}
+.jump{position:relative;z-index:3;grid-area:2/1/3/3;display:flex;gap:clamp(18px,2.6vw,44px);padding:0 var(--side) 18px;font-size:1rem}.jump a{flex:1;display:inline-flex;align-items:center;gap:.5em;min-height:44px;color:var(--mute);text-decoration:none;border-top:2px solid color-mix(in oklab,var(--mute) 42%,transparent)}.jump a:hover{color:var(--fg)}.jump a.on{color:var(--fg);border-color:var(--red)}.jump b{font-weight:650}.jump{transition:opacity .15s}.jump.out:not(:focus-within){opacity:0;pointer-events:none}
 html:not(.js) .work{height:auto}html:not(.js) .mark{position:static}html:not(.js) .pin{position:static;display:block;height:auto}html:not(.js) .jump{display:none}
 html:not(.js) .piece{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);min-height:80vh}html:not(.js) :is(.txt,.piece .view){opacity:1;pointer-events:auto;transform:none}
 
