@@ -73,8 +73,8 @@ main{overflow-x:clip}
 .work{position:relative;height:calc(100vh + 3*62vh);height:calc(100svh + 3*62svh);scroll-margin-top:calc(-1*var(--bar))}
 .mark{position:absolute;top:calc(var(--n)*62vh + 1px);top:calc(var(--n)*62svh + 1px);scroll-margin-top:calc(-1*var(--bar))}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,.8fr) minmax(0,1fr);padding-top:var(--bar);overflow:clip}
-.piece{display:contents}.txt{grid-area:1/1;align-self:center;padding-left:var(--side);z-index:1;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .15s,transform 0s .15s}
-.on>.txt{opacity:1;pointer-events:auto;transform:none;transition:opacity .28s .1s,transform .5s var(--out) .1s}
+.piece{display:contents}.txt{grid-area:1/1;align-self:center;padding-left:var(--side);z-index:1;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .12s,transform 0s .12s}
+.on>.txt{opacity:1;pointer-events:auto;transform:none;transition:opacity .28s .14s,transform .5s var(--out) .14s}
 .pin .view{grid-area:1/2;margin-right:clamp(12px,2vw,40px)}.piece .view{opacity:0;transition:opacity .2s}.on>.view{opacity:1}.live .piece .view{opacity:0;transition:opacity .2s .2s}
 .piece h2{font-size:clamp(3rem,min(6.2vw,13.5vh),7.4rem)}.piece h2 span{display:block;font:400 .42em/1.15 Archivo,Arial,sans-serif;letter-spacing:-.015em;color:var(--soft)}
 .line{font-size:clamp(1.2rem,1.8vw,1.7rem);line-height:1.36;max-width:21em;margin:.8em 0 .55em}
