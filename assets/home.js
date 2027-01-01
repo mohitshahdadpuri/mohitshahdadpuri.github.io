@@ -34,6 +34,8 @@ addEventListener('scroll',header,{passive:true});header();
 const pin=$('#pin'),pieces=[...document.querySelectorAll('.piece')],jumps=[...document.querySelectorAll('.jump a')],marks=[...document.querySelectorAll('.mark')];let now=0;
 function pick(){const step=(work.offsetHeight-pin.offsetHeight)/3,k=clamp(Math.round(-work.getBoundingClientRect().top/step),0,3);if(k==now)return;now=k;pieces.forEach((p,i)=>p.classList.toggle('on',i==k));jumps.forEach((a,i)=>{a.classList.toggle('on',i==k);i==k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick();
+// the tabs leave with the last project, so they never sit over the next section
+const tabs=$('.jump'),gone=()=>tabs.classList.toggle('out',pin.getBoundingClientRect().top<-1);addEventListener('scroll',gone,{passive:true});addEventListener('resize',gone);gone();
 pieces.forEach((p,i)=>p.addEventListener('focusin',()=>{if(i!=now)marks[i].scrollIntoView({behavior:'instant'})})); // keyboard and screen readers reach all four
 // a page key moves one project, never two: a page is taller than the scroll one project takes
 addEventListener('keydown',e=>{const k=e.key,dn=k=='PageDown'||(k==' '&&!e.shiftKey),up=k=='PageUp'||(k==' '&&e.shiftKey);
