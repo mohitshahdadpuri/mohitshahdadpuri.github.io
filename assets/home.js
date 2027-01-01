@@ -35,6 +35,11 @@ const pin=$('#pin'),pieces=[...document.querySelectorAll('.piece')],jumps=[...do
 function pick(){const step=(work.offsetHeight-pin.offsetHeight)/3,k=clamp(Math.round(-work.getBoundingClientRect().top/step),0,3);if(k==now)return;now=k;pieces.forEach((p,i)=>p.classList.toggle('on',i==k));jumps.forEach((a,i)=>{a.classList.toggle('on',i==k);i==k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick();
 pieces.forEach((p,i)=>p.addEventListener('focusin',()=>{if(i!=now)marks[i].scrollIntoView({behavior:'instant'})})); // keyboard and screen readers reach all four
+// a page key moves one project, never two: a page is taller than the scroll one project takes
+addEventListener('keydown',e=>{const k=e.key,dn=k=='PageDown'||(k==' '&&!e.shiftKey),up=k=='PageUp'||(k==' '&&e.shiftKey);
+  if(!(dn||up)||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,button,[contenteditable]'))return;
+  const r=work.getBoundingClientRect();if(r.top>1||r.bottom<innerHeight-1)return;const k2=now+(dn?1:-1);if(k2<0||k2>3)return;
+  e.preventDefault();marks[k2].scrollIntoView({behavior:calm.matches?'instant':'smooth'})});
 
 // ---- the still ball sits where the live one will be
 const heroX=()=>{const h=$('#thread-hero').getBoundingClientRect(),R=h.height*.33;return Math.min(name.getBoundingClientRect().right-R,innerWidth-R-12)-h.left};
@@ -43,6 +48,7 @@ requestAnimationFrame(()=>root.classList.add('go')); // the words never wait for
 
 // ---- the live scene
 const canvas=$('#stage'),slot=$('#slot'),end=$('#end');let K,S,FIT,HOLD=[];
+const PAGE=[1,0,2,3]; // the film builds Sutra for Jira, KERNOS, KERNOS for Reddit, Sutra; the page lists KERNOS first
 const HERO=2.9,WHAT=3.03,OPEN=3.08,WAIT=8.06,DONE=10.6; // moments of the film: resting, on the second string, about to open, waiting above the last heading, landed
 let at='',t=HERO,dip=0,live=0,last=0,ptr=[0,0],want=[0,0];
 const box=e=>e.getBoundingClientRect(),mid=e=>{const r=box(e);return[r.left+r.width/2,r.top+r.height/2,r]};
@@ -61,13 +67,13 @@ function view(z){const half=K.size.h/2,put=(a,b,x,y,zoom)=>{const p=ndc(x,y);ret
   else if(z=='what'){const[,y,r]=mid($('#thread-what'));v=[put(0,99,K.size.w*(innerWidth<=820?.72:.6),y,r.height*.25/(S.LAYOUT.beadR*half))]}
   else if(z=='end'){const th=box($('#thread-end')),er=box(end),fs=parseFloat(getComputedStyle(end).fontSize),R=fs*.105,zz=R/(S.LAYOUT.finalBeadR*half),y=th.top+th.height*.42,x=Math.min(endX(end)+fs*.07+R,K.size.w-R-6);
     v=[put(0,99,x,y,zz)];fall=(ndc(0,y)[1]-ndc(0,er.top+er.height/2+fs*.352-R)[1]/.987)/zz}
-  else{const[x,y,r]=mid(slot);v=HOLD.map(([a,b],i)=>{const n=S.ORDER[i],px=Math.min(r.width*.95/FIT[n][0],r.height*.9/FIT[n][1]),o=S.OFFSET[n];return put(i?a-.04:0,i==3?99:b,x-o[0]*px,y+o[1]*px,px/half)});if(beside.matches)edge=ndc(r.left,0)[0]} // the string starts beside the words, not through them
+  else{const[x,y,r]=mid(slot);v=S.STOPS.map(([a,b],i)=>{const n=S.ORDER[i],px=Math.min(r.width*.95/FIT[n][0],r.height*.9/FIT[n][1]),o=S.OFFSET[n];return put(i?a-.04:0,i==3?99:b,x-o[0]*px,y+o[1]*px,px/half)});if(beside.matches)edge=ndc(r.left,0)[0]} // the string starts beside the words, not through them
   return{tour:true,view:v,fall,edge}}
 
 // next door: let one build turn into the other. Anywhere further, or late: a quick fade, then the right one
 function follow(dt,time){const z=place();
   if(!at){at=z;t=goal(z)==DONE?WAIT:goal(z)}
-  if(z!=at&&!dip){if(z>0&&at>0&&Math.abs(z-at)==1&&Math.abs(goal(z)-t)<1.3)at=z;else{dip=time;canvas.classList.add('dip')}}
+  if(z!=at&&!dip){if(z>0&&at>0&&Math.abs(z-at)==1&&Math.abs(goal(z)-t)<1.3&&(goal(z)-t)*(z-at)>0)at=z;else{dip=time;canvas.classList.add('dip')}}
   if(dip&&time-dip>100){const old=at;at='';at=place();t=from(at,old);dip=0;canvas.classList.remove('dip')}
   const g=goal(at);if(g<t)t=at=='end'?g:Math.max(g,t-3*dt);else t=Math.min(g,t+dt*(at>0&&t<HOLD[at-1][0]?1.7:1))}
 function frame(time){if(!root.classList.contains('live'))return;requestAnimationFrame(frame);const raw=time-last,dt=Math.min(raw/1000,.05);last=time;
@@ -77,7 +83,7 @@ function frame(time){if(!root.classList.contains('live'))return;requestAnimation
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
 async function start(){const why=no();if(why){root.dataset.pictures='still';console.info('Showing still pictures:',why);return}
-  try{K=await import('./kit.js');({S,FIT}=K);HOLD=S.STOPS;await document.fonts.ready;await K.quiet();K.open(canvas);const here=()=>{at='';at=place();t=goal(at);return view(at)};K.tune(()=>view('1'));
+  try{K=await import('./kit.js');({S,FIT}=K);HOLD=PAGE.map(f=>S.STOPS[f]);await document.fonts.ready;await K.quiet();K.open(canvas);const here=()=>{at='';at=place();t=goal(at);return view(at)};K.tune(()=>view('1'));
     const late=await K.rehearse(l=>S.paint((here(),t),{live:l,pointer:[0,0],...view(at)}));if(late>.1)throw Error(Math.round(late*100)+'% of rehearsal frames were late');
     await K.quiet();live=1;last=performance.now();S.paint((here(),t),{live,pointer:ptr,...view(at)});root.classList.add('live');K.note('live',Math.round(late*100)+'% late');
     if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{want=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
